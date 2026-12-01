@@ -1,75 +1,59 @@
-# React + TypeScript + Vite
+# Mi Semestre FCyT
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Prototipo web **mobile-first** para consultar la oferta académica, los horarios y los docentes de la Facultad de Ciencias y Tecnología (FCyT), y armar el horario del semestre sin cruces.
 
-Currently, two official plugins are available:
+Es una propuesta de rediseño del módulo **Académico Pre-Grado** de SAGAA (UMSS). No reemplaza al sistema oficial ni modifica su base de datos: usa datos de ejemplo.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> Proyecto académico de Interacción Humano-Computadora · Grupo **Bug Busters** · Gestión II-2026.
 
-## React Compiler
+## Alcance
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. **Planificar semestre** — elegir grupos, armar la semana, detectar cruces, probar otro grupo y exportar.
+2. **Oferta académica** — elegir nivel y ver materias/grupos con docente, día, hora y aula.
+3. **Horarios** — consultar la semana en lista o calendario.
+4. **Docentes** — buscar un docente y ver sus materias, horarios y aulas.
+5. **Búsqueda global** — encontrar materias y docentes desde cualquier vista.
 
-## Expanding the ESLint configuration
+## Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Tecnología | Versión | Rol |
+|---|---|---|
+| React | 19.3 | Interfaz |
+| TypeScript | 6.0 | Tipado |
+| Vite | 8.3 | Build y servidor de desarrollo |
+| ESLint | 10.x | Calidad de código |
+| Node.js | 22.20 | Entorno de ejecución |
+| npm | 10.9 | Gestor de paquetes |
+| Git + GitHub | — | Control de versiones y colaboración |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Estructura
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+src/
+├── modules/     # funcionalidades (planificar, oferta, horarios, docentes, búsqueda)
+├── shared/      # tipos, datos mock, utilidades y UI reutilizable
+├── layouts/     # plantillas de página
+└── router/      # rutas de la aplicación
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Ejecutar el proyecto
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev      # desarrollo
+npm run build    # build de producción
+npm run lint     # análisis estático
+npm run preview  # previsualizar el build
 ```
+
+## Documentación
+
+- [Reglas de equipo](CONTRIBUTING.md)
+- [Informe de arquitectura](docs/informe-arquitectura.md)
+
+## Equipo
+
+- Luis Fernando Cárdenas Morales
+- Fernando Veizaga Cabrera
+
+Docente: Lic. Corina Flores Villarroel
