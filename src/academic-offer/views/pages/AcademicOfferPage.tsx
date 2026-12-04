@@ -1,13 +1,14 @@
 import { Search } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
-import { careers, groups, subjects, teachers } from "@/shared/data";
-import type {
-  CareerId,
-  CourseGroup,
-  Level,
-  Weekday,
-} from "@/shared/types/academic";
+import { careers, subjects } from "@/shared/data";
+import {
+  getTeacher,
+  groupsFor,
+  levelsFor,
+} from "@/shared/services/academic";
+import type { CareerId, CourseGroup, Level } from "@/shared/types/academic";
+import { formatSessions, getTurn } from "@/shared/utils/schedule";
 import {
   Accordion,
   AccordionContent,
@@ -26,15 +27,6 @@ import { Input } from "@/shared/views/components/ui/input";
 
 type Order = "name" | "groups";
 
-const dayLabels: Record<Weekday, string> = {
-  LU: "Lun",
-  MA: "Mar",
-  MI: "Mié",
-  JU: "Jue",
-  VI: "Vie",
-  SA: "Sáb",
-};
-
 const fieldClass =
   "h-[42px] w-full cursor-pointer rounded-sm border border-border-strong bg-card px-3 text-[15px] text-foreground outline-none transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25";
 
@@ -44,39 +36,7 @@ const normalize = (text: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-const levelsFor = (careerId: CareerId) => {
-  const levels = subjects
-    .filter((subject) => subject.careerId === careerId)
-    .map((subject) => subject.level);
-
-  return [...new Set(levels)].sort();
-};
-
-const groupsFor = (subjectId: string) =>
-  groups
-    .filter((group) => group.subjectId === subjectId)
-    .sort((a, b) =>
-      a.code.localeCompare(b.code, undefined, { numeric: true }),
-    );
-
 const groupCount = (subjectId: string) => groupsFor(subjectId).length;
-
-const getTurn = (start: string) => {
-  const [hours, minutes] = start.split(":").map(Number);
-  const total = hours * 60 + minutes;
-
-  if (total < 12 * 60 + 45) return "Mañana";
-  if (total < 17 * 60 + 15) return "Tarde";
-  return "Noche";
-};
-
-const formatSessions = (sessions: CourseGroup["sessions"]) =>
-  sessions
-    .map(
-      (session) =>
-        `${dayLabels[session.day]} ${session.start}–${session.end}`,
-    )
-    .join(" · ");
 
 const GroupTable = ({
   items,
@@ -108,9 +68,7 @@ const GroupTable = ({
         </thead>
         <tbody>
           {items.map((group) => {
-            const teacher =
-              teachers.find((item) => item.id === group.teacherId)?.name ??
-              "—";
+            const teacher = getTeacher(group.teacherId)?.name ?? "—";
             const rooms = [
               ...new Set(group.sessions.map((session) => session.room)),
             ].join(", ");
