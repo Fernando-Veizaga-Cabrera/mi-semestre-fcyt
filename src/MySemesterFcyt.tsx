@@ -1,11 +1,12 @@
-import { RouterProvider } from "react-router/dom";
-import { router } from "./router/MainRouter";
+import { RouterProvider } from "react-router";
+import { Toaster } from "@/shared/views/components/ui/sonner";
+import { router } from "./router/MainRoutes";
 
 export const MySemesterFcyt = () => {
   return (
-    <div>
-      <RouterProvider router={router}/>
-      <span>MiSemestreFCyT</span>
-    </div>
-  )
-}
+    <>
+      <RouterProvider router={router} />
+      <Toaster />
+    </>
+  );
+};
