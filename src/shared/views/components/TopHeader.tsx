@@ -11,53 +11,76 @@ const modules = [
 
 export const TopHeader = () => {
   return (
-    <header className="border-b border-border bg-card">
-      <div className="mx-auto grid w-full max-w-6xl gap-3 px-4 py-4 sm:px-6 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-6">
+    <header className="sticky top-0 z-50 bg-brand text-brand-foreground shadow-[0_2px_10px_rgba(11,58,117,0.25)]">
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-3 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-3">
         <Link
           to="/planificar"
-          className="shrink-0 self-start rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:self-center"
+          className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-foreground"
         >
-          <span className="block text-lg font-semibold tracking-tight text-brand">
-            Mi Semestre FCyT
+          <span className="grid size-[38px] shrink-0 place-items-center rounded-lg bg-card text-xs font-bold tracking-wide text-brand">
+            FCyT
           </span>
-          <span className="block text-xs text-muted-foreground">
-            Facultad de Ciencias y Tecnología
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-[15px] font-bold">
+              Mi Semestre FCyT
+            </span>
+            <span className="truncate text-xs text-brand-muted">
+              Facultad de Ciencias y Tecnología
+            </span>
           </span>
         </Link>
 
         <nav
           aria-label="Módulos principales"
-          className="flex items-center gap-1 overflow-x-auto md:justify-center md:overflow-visible"
+          className="hidden lg:flex lg:items-center lg:justify-center lg:gap-1"
         >
           {modules.map((module) => (
             <NavLink
               key={module.to}
               to={module.to}
               className={({ isActive }) =>
-                `shrink-0 rounded-md px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                `relative rounded-md px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-foreground ${
                   isActive
-                    ? "bg-secondary font-medium text-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "bg-white/15 text-brand-foreground"
+                    : "text-brand-muted hover:bg-white/10 hover:text-brand-foreground"
                 }`
               }
             >
-              {module.label}
+              {({ isActive }) => (
+                <>
+                  {module.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-3 bottom-1 h-[3px] rounded-full bg-brand-foreground"
+                    />
+                  )}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
 
-        <div className="relative w-full md:w-56">
+        <div className="group relative hidden w-full max-w-[380px] lg:block lg:justify-self-end">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand-muted group-focus-within:text-muted-foreground"
           />
           <Input
             type="search"
-            placeholder="Buscar materia o docente"
-            aria-label="Buscar materia o docente"
-            className="pl-8"
+            placeholder="Buscar materia, código o docente"
+            aria-label="Buscar materia, código o docente"
+            className="h-10 rounded-lg border-transparent bg-white/15 pl-[38px] text-brand-foreground placeholder:text-brand-muted hover:bg-white/20 focus-visible:border-card focus-visible:bg-card focus-visible:text-foreground focus-visible:ring-3 focus-visible:ring-white/40"
           />
         </div>
+
+        <Link
+          to="/buscar"
+          aria-label="Buscar"
+          className="ml-auto rounded-md p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-foreground lg:hidden"
+        >
+          <Search aria-hidden="true" className="size-5" />
+        </Link>
       </div>
     </header>
   );

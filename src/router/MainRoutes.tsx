@@ -1,8 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { PlanningPage } from "@/semester-planning/views/pages/PlanningPage";
-import { OfferPage } from "@/academic-offer/views/pages/OfferPage";
+import { AcademicOfferPage } from "@/academic-offer/views/pages/AcademicOfferPage";
 import { SchedulesPage } from "@/schedules/views/pages/SchedulesPage";
 import { TeachersPage } from "@/teachers/views/pages/TeachersPage";
+import { SearchPage } from "@/global-search/views/pages/SearchPage";
 import { AppLayout } from "@/shared/views/layouts/AppLayout";
 import { NotFound } from "@/shared/views/pages/NotFound";
 
@@ -21,7 +22,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "oferta",
-        element: <OfferPage />,
+        element: <AcademicOfferPage />,
       },
       {
         path: "horarios",
@@ -30,6 +31,10 @@ export const router = createBrowserRouter([
       {
         path: "docentes",
         element: <TeachersPage />,
+      },
+      {
+        path: "buscar",
+        element: <SearchPage />,
       },
       {
         path: "*",
