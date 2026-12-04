@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import type { ClassSession, Weekday } from "@/shared/types/academic";
 import type { ScheduleItem } from "@/shared/types/schedule";
-import { dayLabels, toMinutes } from "@/shared/utils/schedule";
+import { classStarts } from "@/shared/utils/schedule";
 
 const days: Weekday[] = ["LU", "MA", "MI", "JU", "VI", "SA"];
 
@@ -18,25 +18,25 @@ type Block = {
 };
 
 export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
-  const slots = [
-    ...new Set(
-      items.flatMap((item) =>
-        item.group.sessions.map((session) => session.start),
-      ),
-    ),
-  ].sort((a, b) => toMinutes(a) - toMinutes(b));
-
-  if (!slots.length) {
+  if (!items.length) {
     return null;
   }
+
+  const usedSlots = items.flatMap((item) =>
+    item.group.sessions.map((session) => session.start),
+  );
+  const lastSlot = Math.max(
+    ...usedSlots.map((start) => classStarts.indexOf(start)),
+  );
+  const slots = classStarts.slice(0, Math.max(6, lastSlot + 1));
 
   const blocks = new Map<string, Block[]>();
   const colors = new Map<string, string>();
 
   for (const item of items) {
-    if (!colors.has(item.subject.id)) {
+    if (!colors.has(item.subject.code)) {
       colors.set(
-        item.subject.id,
+        item.subject.code,
         blockColors[colors.size % blockColors.length],
       );
     }
@@ -54,7 +54,7 @@ export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
       <div
         role="table"
         aria-label="Horario semanal"
-        className="grid min-w-[760px] grid-cols-[56px_repeat(6,minmax(0,1fr))] gap-1"
+        className="grid min-w-[680px] grid-cols-[56px_repeat(6,minmax(0,1fr))] gap-1"
       >
         <div />
         {days.map((day) => (
@@ -62,7 +62,7 @@ export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
             key={day}
             className="pb-1 text-center text-xs font-semibold text-muted-foreground"
           >
-            {dayLabels[day]}
+            {day}
           </div>
         ))}
 
@@ -83,7 +83,7 @@ export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
                     <div
                       key={session.id}
                       className={`flex-1 rounded-sm px-2 py-1.5 text-xs leading-tight ${
-                        colors.get(item.subject.id) ?? blockColors[0]
+                        colors.get(item.subject.code) ?? blockColors[0]
                       }`}
                     >
                       <p className="truncate font-semibold">

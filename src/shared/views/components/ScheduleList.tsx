@@ -1,4 +1,8 @@
-import { getTeacher } from "@/shared/services/academic";
+import { Link } from "react-router";
+import {
+  getTeacher,
+  isPlaceholderTeacher,
+} from "@/shared/services/academic";
 import type { ScheduleItem } from "@/shared/types/schedule";
 import { dayOrder, fullDayLabels, toMinutes } from "@/shared/utils/schedule";
 
@@ -31,27 +35,40 @@ export const ScheduleList = ({ items }: { items: ScheduleItem[] }) => {
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ item, session }) => (
-            <tr
-              key={session.id}
-              className="border-b border-border last:border-0 hover:bg-muted/40"
-            >
-              <td className="px-4 py-3">{fullDayLabels[session.day]}</td>
-              <td className="px-4 py-3 tabular-nums text-muted-foreground">
-                {session.start}–{session.end}
-              </td>
-              <td className="px-4 py-3 font-medium">
-                {item.subject.name}
-              </td>
-              <td className="px-4 py-3">{item.group.code}</td>
-              <td className="px-4 py-3">
-                {getTeacher(item.group.teacherId)?.name ?? "—"}
-              </td>
-              <td className="px-4 py-3 text-muted-foreground">
-                {session.room}
-              </td>
-            </tr>
-          ))}
+          {rows.map(({ item, session }) => {
+            const teacher = getTeacher(item.group.teacherId);
+
+            return (
+              <tr
+                key={session.id}
+                className="border-b border-border last:border-0 hover:bg-muted/40"
+              >
+                <td className="px-4 py-3">{fullDayLabels[session.day]}</td>
+                <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                  {session.start}–{session.end}
+                </td>
+                <td className="px-4 py-3 font-medium">
+                  {item.subject.name}
+                </td>
+                <td className="px-4 py-3">{item.group.code}</td>
+                <td className="px-4 py-3">
+                  {teacher && !isPlaceholderTeacher(teacher.id) ? (
+                    <Link
+                      to={`/docentes/${teacher.id}`}
+                      className="rounded-sm font-medium text-brand underline decoration-border-strong underline-offset-4 transition-colors hover:text-brand/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {teacher.name}
+                    </Link>
+                  ) : (
+                    teacher?.name ?? "—"
+                  )}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {session.room}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

@@ -1,14 +1,17 @@
 import { Search } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 import { careers, subjects } from "@/shared/data";
 import {
   getTeacher,
   groupsFor,
+  isPlaceholderTeacher,
   levelsFor,
 } from "@/shared/services/academic";
 import type { CareerId, CourseGroup, Level } from "@/shared/types/academic";
 import { formatSessions, getTurn } from "@/shared/utils/schedule";
+import { normalizeText } from "@/shared/utils/text";
 import {
   Accordion,
   AccordionContent,
@@ -29,12 +32,6 @@ type Order = "name" | "groups";
 
 const fieldClass =
   "h-[42px] w-full cursor-pointer rounded-sm border border-border-strong bg-card px-3 text-[15px] text-foreground outline-none transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25";
-
-const normalize = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
 
 const groupCount = (subjectId: string) => groupsFor(subjectId).length;
 
@@ -68,7 +65,8 @@ const GroupTable = ({
         </thead>
         <tbody>
           {items.map((group) => {
-            const teacher = getTeacher(group.teacherId)?.name ?? "—";
+            const teacherRecord = getTeacher(group.teacherId);
+            const teacher = teacherRecord?.name ?? "—";
             const rooms = [
               ...new Set(group.sessions.map((session) => session.room)),
             ].join(", ");
@@ -83,25 +81,36 @@ const GroupTable = ({
               >
                 <td className="py-2.5 pr-4 font-medium">{group.code}</td>
                 <td className="py-2.5 pr-4">
-                  <HoverCard>
-                    <HoverCardTrigger asChild>
-                      <button
-                        type="button"
-                        className="rounded-sm text-left font-medium text-brand underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        {teacher}
-                      </button>
-                    </HoverCardTrigger>
-                    <HoverCardContent className="w-80 shadow-card ring-border-soft">
-                      <p className="font-semibold">{teacher}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {subjectName} · Grupo {group.code}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {formatSessions(group.sessions)} · Aula {rooms}
-                      </p>
-                    </HoverCardContent>
-                  </HoverCard>
+                  {teacherRecord &&
+                  !isPlaceholderTeacher(teacherRecord.id) ? (
+                    <HoverCard>
+                      <HoverCardTrigger asChild>
+                        <Link
+                          to={`/docentes/${teacherRecord.id}`}
+                          className="rounded-sm font-medium text-brand underline decoration-border-strong underline-offset-4 transition-colors hover:text-brand/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {teacher}
+                        </Link>
+                      </HoverCardTrigger>
+                      <HoverCardContent className="w-80 shadow-card ring-border-soft">
+                        <p className="font-semibold">{teacher}</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {subjectName} · Grupo {group.code}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {formatSessions(group.sessions)} · Aula {rooms}
+                        </p>
+                        <Link
+                          to={`/docentes/${teacherRecord.id}`}
+                          className="mt-3 inline-block rounded-sm text-sm font-semibold text-foreground underline-offset-4 hover:text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          Ver ficha del docente ›
+                        </Link>
+                      </HoverCardContent>
+                    </HoverCard>
+                  ) : (
+                    <span className="font-medium">{teacher}</span>
+                  )}
                 </td>
                 <td className="py-2.5 pr-4 text-muted-foreground">
                   {formatSessions(group.sessions)}
@@ -142,7 +151,7 @@ export const AcademicOfferPage = () => {
   const levels = levelsFor(careerId);
   const careerName =
     careers.find((career) => career.id === careerId)?.name ?? "";
-  const search = normalize(query.trim());
+  const search = normalizeText(query.trim());
 
   const offer = subjects
     .filter(
@@ -152,7 +161,7 @@ export const AcademicOfferPage = () => {
     .filter(
       (subject) =>
         !search ||
-        normalize(`${subject.name} ${subject.code}`).includes(search),
+        normalizeText(`${subject.name} ${subject.code}`).includes(search),
     )
     .sort((a, b) =>
       order === "name"

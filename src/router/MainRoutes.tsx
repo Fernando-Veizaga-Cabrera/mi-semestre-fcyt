@@ -33,6 +33,10 @@ export const router = createBrowserRouter([
         element: <TeachersPage />,
       },
       {
+        path: "docentes/:teacherId",
+        element: <TeachersPage />,
+      },
+      {
         path: "buscar",
         element: <SearchPage />,
       },

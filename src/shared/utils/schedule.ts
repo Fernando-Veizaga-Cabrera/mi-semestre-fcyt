@@ -1,14 +1,18 @@
 import type { ClassSession, Weekday } from "@/shared/types/academic";
 import type { Turn } from "@/shared/types/schedule";
 
-export const dayLabels: Record<Weekday, string> = {
-  LU: "Lun",
-  MA: "Mar",
-  MI: "Mié",
-  JU: "Jue",
-  VI: "Vie",
-  SA: "Sáb",
-};
+export const classStarts = [
+  "06:45",
+  "08:15",
+  "09:45",
+  "11:15",
+  "12:45",
+  "14:15",
+  "15:45",
+  "17:15",
+  "18:45",
+  "20:15",
+];
 
 export const fullDayLabels: Record<Weekday, string> = {
   LU: "Lunes",
@@ -41,10 +45,26 @@ export const getTurn = (start: string): Turn => {
   return "Noche";
 };
 
-export const formatSessions = (sessions: ClassSession[]) =>
-  sessions
+export const formatSessions = (sessions: ClassSession[]) => {
+  const groups = new Map<string, Set<Weekday>>();
+
+  for (const session of sessions) {
+    const time = `${session.start}–${session.end}`;
+    const days = groups.get(time) ?? new Set<Weekday>();
+    days.add(session.day);
+    groups.set(time, days);
+  }
+
+  return [...groups.entries()]
+    .sort(
+      ([a], [b]) =>
+        toMinutes(a.split("–")[0]) - toMinutes(b.split("–")[0]),
+    )
     .map(
-      (session) =>
-        `${dayLabels[session.day]} ${session.start}–${session.end}`,
+      ([time, days]) =>
+        `${[...days]
+          .sort((a, b) => dayOrder[a] - dayOrder[b])
+          .join(" · ")} ${time}`,
     )
     .join(" · ");
+};

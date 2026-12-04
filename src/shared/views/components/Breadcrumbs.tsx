@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { Link, useLocation } from "react-router";
+import { getTeacher } from "@/shared/services/academic";
 
 const labels: Record<string, string> = {
   planificar: "Planificar",
@@ -27,7 +28,11 @@ export const Breadcrumbs = () => {
       <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
         {segments.map((segment, index) => {
           const path = `/${segments.slice(0, index + 1).join("/")}`;
-          const label = labels[segment] ?? segment;
+          const label =
+            labels[segment] ??
+            (segments[0] === "docentes" && index === 1
+              ? getTeacher(segment)?.name ?? segment
+              : segment);
           const isLast = index === segments.length - 1;
 
           return (
