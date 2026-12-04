@@ -18,10 +18,10 @@ export const ScheduleList = ({ items }: { items: ScheduleItem[] }) => {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border-soft bg-card shadow-card">
+    <div className="overflow-x-auto rounded-xl border border-border-soft bg-card">
       <table className="w-full text-left text-sm">
         <thead>
-          <tr className="border-b border-border text-xs text-muted-foreground">
+          <tr className="border-b border-border bg-muted text-xs uppercase tracking-wide text-muted-foreground">
             <th className="px-4 py-2.5 font-semibold">Día</th>
             <th className="px-4 py-2.5 font-semibold">Hora</th>
             <th className="px-4 py-2.5 font-semibold">Materia</th>
@@ -36,18 +36,18 @@ export const ScheduleList = ({ items }: { items: ScheduleItem[] }) => {
               key={session.id}
               className="border-b border-border last:border-0 hover:bg-muted/40"
             >
-              <td className="px-4 py-2.5">{fullDayLabels[session.day]}</td>
-              <td className="px-4 py-2.5 tabular-nums text-muted-foreground">
+              <td className="px-4 py-3">{fullDayLabels[session.day]}</td>
+              <td className="px-4 py-3 tabular-nums text-muted-foreground">
                 {session.start}–{session.end}
               </td>
-              <td className="px-4 py-2.5 font-medium">
+              <td className="px-4 py-3 font-medium">
                 {item.subject.name}
               </td>
-              <td className="px-4 py-2.5">{item.group.code}</td>
-              <td className="px-4 py-2.5">
+              <td className="px-4 py-3">{item.group.code}</td>
+              <td className="px-4 py-3">
                 {getTeacher(item.group.teacherId)?.name ?? "—"}
               </td>
-              <td className="px-4 py-2.5 text-muted-foreground">
+              <td className="px-4 py-3 text-muted-foreground">
                 {session.room}
               </td>
             </tr>

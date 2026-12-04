@@ -6,10 +6,10 @@ import { dayLabels, toMinutes } from "@/shared/utils/schedule";
 const days: Weekday[] = ["LU", "MA", "MI", "JU", "VI", "SA"];
 
 const blockColors = [
-  "bg-accent text-accent-foreground",
-  "bg-secondary text-secondary-foreground",
-  "bg-muted text-foreground",
-  "bg-brand-muted text-brand",
+  "bg-block-1 text-white",
+  "bg-block-2 text-white",
+  "bg-block-3 text-white",
+  "bg-block-4 text-white",
 ];
 
 type Block = {
@@ -54,13 +54,13 @@ export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
       <div
         role="table"
         aria-label="Horario semanal"
-        className="grid min-w-[760px] grid-cols-[64px_repeat(6,minmax(0,1fr))] gap-px overflow-hidden rounded-xl border border-border-soft bg-border shadow-card"
+        className="grid min-w-[760px] grid-cols-[56px_repeat(6,minmax(0,1fr))] gap-1"
       >
-        <div className="bg-card p-2" />
+        <div />
         {days.map((day) => (
           <div
             key={day}
-            className="bg-card p-2 text-center text-xs font-semibold text-muted-foreground"
+            className="pb-1 text-center text-xs font-semibold text-muted-foreground"
           >
             {dayLabels[day]}
           </div>
@@ -68,7 +68,7 @@ export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
 
         {slots.map((start) => (
           <Fragment key={start}>
-            <div className="bg-card p-2 text-xs tabular-nums text-muted-foreground">
+            <div className="pt-1.5 text-xs tabular-nums text-muted-foreground">
               {start}
             </div>
             {days.map((day) => {
@@ -77,19 +77,19 @@ export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
               return (
                 <div
                   key={`${day}-${start}`}
-                  className="min-h-[56px] space-y-1 bg-card p-1"
+                  className="flex min-h-[58px] flex-col gap-0.5 rounded-md bg-muted p-0.5"
                 >
                   {cell.map(({ item, session }) => (
                     <div
                       key={session.id}
-                      className={`rounded-md px-2 py-1 text-xs ${
+                      className={`flex-1 rounded-sm px-2 py-1.5 text-xs leading-tight ${
                         colors.get(item.subject.id) ?? blockColors[0]
                       }`}
                     >
-                      <p className="font-medium leading-tight">
+                      <p className="truncate font-semibold">
                         {item.subject.name}
                       </p>
-                      <p className="text-[11px] opacity-80">
+                      <p className="truncate text-[11px] text-white/90">
                         {item.group.code} · {session.room}
                       </p>
                     </div>

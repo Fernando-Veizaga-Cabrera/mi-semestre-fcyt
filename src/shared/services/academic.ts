@@ -9,6 +9,14 @@ export const levelsFor = (careerId: CareerId) => {
   return [...new Set(levels)].sort();
 };
 
+export const subjectsForLevel = (careerId: CareerId, level: Level) =>
+  subjects
+    .filter(
+      (subject) =>
+        subject.careerId === careerId && subject.level === level,
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
+
 export const groupsFor = (subjectId: string) =>
   groups
     .filter((group) => group.subjectId === subjectId)

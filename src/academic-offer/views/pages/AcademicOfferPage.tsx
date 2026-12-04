@@ -316,7 +316,7 @@ export const AcademicOfferPage = () => {
                     </div>
                     <Badge
                       variant="secondary"
-                      className="h-[22px] rounded-full bg-muted px-2 text-xs font-semibold text-muted-foreground"
+                      className="h-[22px] rounded-sm bg-muted px-2 text-xs font-semibold text-muted-foreground"
                     >
                       {count} {count === 1 ? "grupo" : "grupos"}
                     </Badge>
