@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { PlanningPage } from "@/semester-planning/views/pages/PlanningPage";
+import { SemesterPlanningLayout } from "@/semester-planning/views/layouts/SemesterPlanningLayout";
 import { AcademicOfferPage } from "@/academic-offer/views/pages/AcademicOfferPage";
 import { SchedulesPage } from "@/schedules/views/pages/SchedulesPage";
 import { TeachersPage } from "@/teachers/views/pages/TeachersPage";
@@ -18,7 +19,17 @@ export const router = createBrowserRouter([
       },
       {
         path: "planificar",
-        element: <PlanningPage />,
+        element: <SemesterPlanningLayout />,
+        children: [
+          {
+            index: true,
+            element: <PlanningPage />,
+          },
+          {
+            path: "materia/:subjectId",
+            element: <PlanningPage />,
+          },
+        ],
       },
       {
         path: "oferta",

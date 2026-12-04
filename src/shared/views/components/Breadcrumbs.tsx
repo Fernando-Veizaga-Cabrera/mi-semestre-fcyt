@@ -1,9 +1,9 @@
 import { ChevronRight } from "lucide-react";
 import { Link, useLocation } from "react-router";
-import { getTeacher } from "@/shared/services/academic";
+import { getSubject, getTeacher } from "@/shared/services/academic";
 
 const labels: Record<string, string> = {
-  planificar: "Planificar",
+  planificar: "Planificar semestre",
   materia: "Materia",
   revisar: "Revisar",
   buscar: "Buscar",
@@ -20,20 +20,35 @@ export const Breadcrumbs = () => {
     return null;
   }
 
+  const isSubjectRoute =
+    segments[0] === "planificar" &&
+    segments[1] === "materia" &&
+    segments.length >= 3;
+  const parts = isSubjectRoute
+    ? [
+        { segment: segments[0], path: "/planificar" },
+        { segment: segments[2], path: pathname },
+      ]
+    : segments.map((segment, index) => ({
+        segment,
+        path: `/${segments.slice(0, index + 1).join("/")}`,
+      }));
+
   return (
     <nav
       aria-label="Migas de pan"
       className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6"
     >
       <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-        {segments.map((segment, index) => {
-          const path = `/${segments.slice(0, index + 1).join("/")}`;
+        {parts.map(({ segment, path }, index) => {
           const label =
             labels[segment] ??
-            (segments[0] === "docentes" && index === 1
-              ? getTeacher(segment)?.name ?? segment
-              : segment);
-          const isLast = index === segments.length - 1;
+            (isSubjectRoute && index === 1
+              ? getSubject(segment)?.name ?? segment
+              : segments[0] === "docentes" && index === 1
+                ? getTeacher(segment)?.name ?? segment
+                : segment);
+          const isLast = index === parts.length - 1;
 
           return (
             <li key={path} className="flex items-center gap-1.5">

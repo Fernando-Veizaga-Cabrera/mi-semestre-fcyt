@@ -17,14 +17,30 @@ type Block = {
   session: ClassSession;
 };
 
-export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
+export type ScheduleGhost = {
+  item: ScheduleItem;
+  conflictName: string;
+};
+
+export const ScheduleWeek = ({
+  items,
+  ghost,
+}: {
+  items: ScheduleItem[];
+  ghost?: ScheduleGhost;
+}) => {
   if (!items.length) {
     return null;
   }
 
-  const usedSlots = items.flatMap((item) =>
-    item.group.sessions.map((session) => session.start),
-  );
+  const usedSlots = [
+    ...items.flatMap((item) =>
+      item.group.sessions.map((session) => session.start),
+    ),
+    ...(ghost
+      ? ghost.item.group.sessions.map((session) => session.start)
+      : []),
+  ];
   const lastSlot = Math.max(
     ...usedSlots.map((start) => classStarts.indexOf(start)),
   );
@@ -32,6 +48,13 @@ export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
 
   const blocks = new Map<string, Block[]>();
   const colors = new Map<string, string>();
+  const ghostKeys = new Set(
+    ghost
+      ? ghost.item.group.sessions.map(
+          (session) => `${session.day}-${session.start}`,
+        )
+      : [],
+  );
 
   for (const item of items) {
     if (!colors.has(item.subject.code)) {
@@ -73,6 +96,7 @@ export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
             </div>
             {days.map((day) => {
               const cell = blocks.get(`${day}-${start}`) ?? [];
+              const hasGhost = ghostKeys.has(`${day}-${start}`);
 
               return (
                 <div
@@ -94,6 +118,16 @@ export const ScheduleWeek = ({ items }: { items: ScheduleItem[] }) => {
                       </p>
                     </div>
                   ))}
+                  {ghost && hasGhost && (
+                    <div className="flex-1 rounded-sm border border-dashed border-warning bg-warning-bg px-2 py-1.5 text-xs leading-tight text-warning">
+                      <p className="truncate font-semibold">
+                        {ghost.item.subject.name} {ghost.item.group.code}
+                      </p>
+                      <p className="truncate text-[11px]">
+                        Cruce con {ghost.conflictName}
+                      </p>
+                    </div>
+                  )}
                 </div>
               );
             })}

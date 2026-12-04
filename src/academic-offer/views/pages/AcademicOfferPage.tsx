@@ -1,15 +1,17 @@
 import { Search } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { careers, subjects } from "@/shared/data";
-import {
-  getTeacher,
-  groupsFor,
-  isPlaceholderTeacher,
-  levelsFor,
-} from "@/shared/services/academic";
-import type { CareerId, CourseGroup, Level } from "@/shared/types/academic";
+import { groupsFor, levelsFor } from "@/shared/services/academic";
+import { findConflict } from "@/shared/services/planning";
+import type {
+  CareerId,
+  CourseGroup,
+  Level,
+  Subject,
+} from "@/shared/types/academic";
+import { useSemesterPlan } from "@/shared/store/semester-plan";
 import { formatSessions, getTurn } from "@/shared/utils/schedule";
 import { normalizeText } from "@/shared/utils/text";
 import {
@@ -21,12 +23,8 @@ import {
 import { Badge } from "@/shared/views/components/ui/badge";
 import { Button } from "@/shared/views/components/ui/button";
 import { Card, CardContent } from "@/shared/views/components/ui/card";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/shared/views/components/ui/hover-card";
 import { Input } from "@/shared/views/components/ui/input";
+import { TeacherHoverLink } from "@/shared/views/components/TeacherHoverLink";
 
 type Order = "name" | "groups";
 
@@ -37,10 +35,14 @@ const groupCount = (subjectId: string) => groupsFor(subjectId).length;
 
 const GroupTable = ({
   items,
-  subjectName,
+  subject,
+  selectedGroupId,
+  onSelect,
 }: {
   items: CourseGroup[];
-  subjectName: string;
+  subject: Subject;
+  selectedGroupId?: string;
+  onSelect: (group: CourseGroup) => void;
 }) => {
   if (!items.length) {
     return (
@@ -65,8 +67,6 @@ const GroupTable = ({
         </thead>
         <tbody>
           {items.map((group) => {
-            const teacherRecord = getTeacher(group.teacherId);
-            const teacher = teacherRecord?.name ?? "—";
             const rooms = [
               ...new Set(group.sessions.map((session) => session.room)),
             ].join(", ");
@@ -81,36 +81,11 @@ const GroupTable = ({
               >
                 <td className="py-2.5 pr-4 font-medium">{group.code}</td>
                 <td className="py-2.5 pr-4">
-                  {teacherRecord &&
-                  !isPlaceholderTeacher(teacherRecord.id) ? (
-                    <HoverCard>
-                      <HoverCardTrigger asChild>
-                        <Link
-                          to={`/docentes/${teacherRecord.id}`}
-                          className="rounded-sm font-medium text-brand underline decoration-border-strong underline-offset-4 transition-colors hover:text-brand/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {teacher}
-                        </Link>
-                      </HoverCardTrigger>
-                      <HoverCardContent className="w-80 shadow-card ring-border-soft">
-                        <p className="font-semibold">{teacher}</p>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                          {subjectName} · Grupo {group.code}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {formatSessions(group.sessions)} · Aula {rooms}
-                        </p>
-                        <Link
-                          to={`/docentes/${teacherRecord.id}`}
-                          className="mt-3 inline-block rounded-sm text-sm font-semibold text-foreground underline-offset-4 hover:text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          Ver ficha del docente ›
-                        </Link>
-                      </HoverCardContent>
-                    </HoverCard>
-                  ) : (
-                    <span className="font-medium">{teacher}</span>
-                  )}
+                  <TeacherHoverLink
+                    teacherId={group.teacherId}
+                    subjectName={subject.name}
+                    group={group}
+                  />
                 </td>
                 <td className="py-2.5 pr-4 text-muted-foreground">
                   {formatSessions(group.sessions)}
@@ -118,19 +93,27 @@ const GroupTable = ({
                 <td className="py-2.5 pr-4 text-muted-foreground">{turn}</td>
                 <td className="py-2.5 pr-4 text-muted-foreground">{rooms}</td>
                 <td className="py-2.5 text-right">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="border-border-strong bg-card text-brand hover:border-brand hover:bg-accent"
-                    onClick={() =>
-                      toast.success(
-                        `Se añadió ${subjectName} · Grupo ${group.code}.`,
-                      )
-                    }
-                  >
-                    Elegir grupo
-                  </Button>
+                  {selectedGroupId === group.id ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled
+                      className="border-border-strong bg-muted text-muted-foreground"
+                    >
+                      Elegido
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="border-border-strong bg-card text-brand hover:border-brand hover:bg-accent"
+                      onClick={() => onSelect(group)}
+                    >
+                      Elegir grupo
+                    </Button>
+                  )}
                 </td>
               </tr>
             );
@@ -142,6 +125,19 @@ const GroupTable = ({
 };
 
 export const AcademicOfferPage = () => {
+  const navigate = useNavigate();
+  const {
+    careerId: planCareerId,
+    level: planLevel,
+    selection,
+    started: planStarted,
+    setCareerId: setPlanCareerId,
+    setLevel: setPlanLevel,
+    setStarted: setPlanStarted,
+    replaceSelection,
+    setConflictGroupId,
+    restorePlan,
+  } = useSemesterPlan();
   const [careerId, setCareerId] = useState<CareerId>("sistemas");
   const [level, setLevel] = useState<Level>("A");
   const [query, setQuery] = useState("");
@@ -173,6 +169,74 @@ export const AcademicOfferPage = () => {
     const nextCareer = event.target.value as CareerId;
     setCareerId(nextCareer);
     setLevel(levelsFor(nextCareer)[0] ?? "A");
+  };
+
+  const handleChooseGroup = (subject: Subject, group: CourseGroup) => {
+    const hasSelection = Object.keys(selection).length > 0;
+    const sameContext =
+      planCareerId === subject.careerId && planLevel === subject.level;
+
+    if (hasSelection && !sameContext) {
+      const planCareerName =
+        careers.find((career) => career.id === planCareerId)?.name ??
+        "otra carrera";
+
+      toast.warning(
+        `Tu planificador está en ${planCareerName}${
+          planLevel ? ` · Nivel ${planLevel}` : ""
+        }. Cambiá de carrera o nivel para agregar ${subject.name}.`,
+        {
+          action: {
+            label: "Ir a Planificar",
+            onClick: () => navigate("/planificar"),
+          },
+        },
+      );
+      return;
+    }
+
+    const snapshot = {
+      careerId: planCareerId,
+      level: planLevel,
+      selection: { ...selection },
+      started: planStarted,
+    };
+    const conflict = findConflict(
+      { subject, group },
+      selection,
+      subject.id,
+    );
+
+    if (conflict) {
+      setPlanCareerId(subject.careerId);
+      setPlanLevel(subject.level);
+      setPlanStarted(true);
+      setConflictGroupId(group.id);
+      navigate(`/planificar/materia/${subject.id}`);
+      return;
+    }
+
+    const previousGroupId = selection[subject.id];
+    const message = previousGroupId
+      ? `Cambiaste ${subject.name} al grupo ${group.code}.`
+      : `Agregaste ${subject.name} ${group.code} a tu horario.`;
+
+    setPlanCareerId(subject.careerId);
+    setPlanLevel(subject.level);
+    setPlanStarted(true);
+    replaceSelection({ ...selection, [subject.id]: group.id });
+    setConflictGroupId(null);
+
+    toast.success(message, {
+      action: {
+        label: "Deshacer",
+        onClick: () => restorePlan(snapshot),
+      },
+      cancel: {
+        label: "Ver mi horario",
+        onClick: () => navigate("/planificar"),
+      },
+    });
   };
 
   return (
@@ -334,7 +398,11 @@ export const AcademicOfferPage = () => {
                 <AccordionContent className="px-4 pb-4">
                   <GroupTable
                     items={subjectGroups}
-                    subjectName={subject.name}
+                    subject={subject}
+                    selectedGroupId={selection[subject.id]}
+                    onSelect={(group) =>
+                      handleChooseGroup(subject, group)
+                    }
                   />
                 </AccordionContent>
               </AccordionItem>

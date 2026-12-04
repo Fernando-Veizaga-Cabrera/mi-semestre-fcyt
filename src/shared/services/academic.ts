@@ -56,6 +56,9 @@ export const getCareer = (careerId: CareerId) =>
 export const getTeacher = (teacherId: string) =>
   teachers.find((teacher) => teacher.id === teacherId);
 
+export const getGroup = (groupId: string) =>
+  groups.find((group) => group.id === groupId);
+
 export const isPlaceholderTeacher = (teacherId: string) =>
   placeholderTeacherIds.has(teacherId);
 
