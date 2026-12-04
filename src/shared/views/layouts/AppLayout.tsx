@@ -2,6 +2,7 @@ import { Outlet } from "react-router";
 import { Breadcrumbs } from "@/shared/views/components/Breadcrumbs";
 import { MobileTabBar } from "@/shared/views/components/MobileTabBar";
 import { TopHeader } from "@/shared/views/components/TopHeader";
+import { pageShell } from "@/shared/views/layouts/shell";
 
 export const AppLayout = () => {
   return (
@@ -16,7 +17,7 @@ export const AppLayout = () => {
       <Breadcrumbs />
       <main
         id="contenido"
-        className="mx-auto w-full max-w-6xl px-4 py-8 pb-24 sm:px-6 lg:pb-8"
+        className={`${pageShell} py-8 pb-24 lg:pb-8`}
       >
         <Outlet />
       </main>

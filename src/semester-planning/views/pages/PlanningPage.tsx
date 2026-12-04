@@ -305,7 +305,7 @@ export const PlanningPage = () => {
           </div>
 
           {filteredSubjects.length ? (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {filteredSubjects.map((item) => {
                 const selectedGroup = selection[item.id]
                   ? getGroup(selection[item.id])

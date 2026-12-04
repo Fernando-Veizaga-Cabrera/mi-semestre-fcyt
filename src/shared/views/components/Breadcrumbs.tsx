@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { getSubject, getTeacher } from "@/shared/services/academic";
+import { pageShell } from "@/shared/views/layouts/shell";
 
 const labels: Record<string, string> = {
   planificar: "Planificar semestre",
@@ -37,7 +38,7 @@ export const Breadcrumbs = () => {
   return (
     <nav
       aria-label="Migas de pan"
-      className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6"
+      className={`${pageShell} pt-5`}
     >
       <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
         {parts.map(({ segment, path }, index) => {
