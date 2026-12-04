@@ -1,9 +1,13 @@
 import { Search } from "lucide-react";
-import { useState, type ChangeEvent } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useState, type ChangeEvent } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { careers, subjects } from "@/shared/data";
-import { groupsFor, levelsFor } from "@/shared/services/academic";
+import {
+  getSubject,
+  groupsFor,
+  levelsFor,
+} from "@/shared/services/academic";
 import { findConflict } from "@/shared/services/planning";
 import type {
   CareerId,
@@ -125,7 +129,26 @@ const GroupTable = ({
 };
 
 export const AcademicOfferPage = () => {
+  const [searchParams] = useSearchParams();
+  const materiaId = searchParams.get("materia");
+
+  return (
+    <OfferContent
+      key={materiaId ?? "oferta"}
+      initialSubjectId={materiaId}
+    />
+  );
+};
+
+const OfferContent = ({
+  initialSubjectId,
+}: {
+  initialSubjectId: string | null;
+}) => {
   const navigate = useNavigate();
+  const initialSubject = initialSubjectId
+    ? getSubject(initialSubjectId)
+    : undefined;
   const {
     careerId: planCareerId,
     level: planLevel,
@@ -138,11 +161,17 @@ export const AcademicOfferPage = () => {
     setConflictGroupId,
     restorePlan,
   } = useSemesterPlan();
-  const [careerId, setCareerId] = useState<CareerId>("sistemas");
-  const [level, setLevel] = useState<Level>("A");
+  const [careerId, setCareerId] = useState<CareerId>(
+    initialSubject?.careerId ?? "sistemas",
+  );
+  const [level, setLevel] = useState<Level>(
+    initialSubject?.level ?? "A",
+  );
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState<Order>("name");
-  const [openIds, setOpenIds] = useState<string[]>([]);
+  const [openIds, setOpenIds] = useState<string[]>(
+    initialSubject ? [initialSubject.id] : [],
+  );
 
   const levels = levelsFor(careerId);
   const careerName =
@@ -164,6 +193,22 @@ export const AcademicOfferPage = () => {
         ? a.name.localeCompare(b.name)
         : groupCount(b.id) - groupCount(a.id),
     );
+
+  useEffect(() => {
+    if (!initialSubject) {
+      return;
+    }
+
+    const node = document.getElementById(
+      `subject-${initialSubject.id}`,
+    );
+
+    if (!node) {
+      return;
+    }
+
+    node.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [initialSubject]);
 
   const handleCareerChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const nextCareer = event.target.value as CareerId;
@@ -375,7 +420,8 @@ export const AcademicOfferPage = () => {
               <AccordionItem
                 key={subject.id}
                 value={subject.id}
-                className="rounded-xl bg-card text-sm text-card-foreground shadow-card ring-1 ring-border-soft"
+                id={`subject-${subject.id}`}
+                className="scroll-mt-24 rounded-xl bg-card text-sm text-card-foreground shadow-card ring-1 ring-border-soft"
               >
                 <AccordionTrigger className="items-center gap-3 rounded-xl px-4 py-4 hover:bg-muted/40 hover:no-underline">
                   <div className="flex flex-1 flex-wrap items-center justify-between gap-3">

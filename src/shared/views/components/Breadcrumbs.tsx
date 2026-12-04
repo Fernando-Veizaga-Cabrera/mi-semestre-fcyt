@@ -13,27 +13,48 @@ const labels: Record<string, string> = {
   docentes: "Docentes",
 };
 
+type BreadcrumbPart = {
+  segment: string;
+  path: string;
+  label?: string;
+};
+
 export const Breadcrumbs = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const segments = pathname.split("/").filter(Boolean);
 
   if (!segments.length) {
     return null;
   }
 
+  const searchQuery =
+    segments[0] === "buscar"
+      ? new URLSearchParams(search).get("q")?.trim() ?? ""
+      : "";
+  const isSearchResults =
+    segments[0] === "buscar" && Boolean(searchQuery);
   const isSubjectRoute =
     segments[0] === "planificar" &&
     segments[1] === "materia" &&
     segments.length >= 3;
-  const parts = isSubjectRoute
+  const parts: BreadcrumbPart[] = isSubjectRoute
     ? [
         { segment: segments[0], path: "/planificar" },
         { segment: segments[2], path: pathname },
       ]
-    : segments.map((segment, index) => ({
-        segment,
-        path: `/${segments.slice(0, index + 1).join("/")}`,
-      }));
+    : isSearchResults
+      ? [
+          { segment: "buscar", path: "/buscar" },
+          {
+            segment: searchQuery,
+            path: `${pathname}?${search}`,
+            label: `Resultados para “${searchQuery}”`,
+          },
+        ]
+      : segments.map((segment, index) => ({
+          segment,
+          path: `/${segments.slice(0, index + 1).join("/")}`,
+        }));
 
   return (
     <nav
@@ -41,8 +62,9 @@ export const Breadcrumbs = () => {
       className={`${pageShell} pt-5`}
     >
       <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-        {parts.map(({ segment, path }, index) => {
+        {parts.map(({ segment, path, label: customLabel }, index) => {
           const label =
+            customLabel ??
             labels[segment] ??
             (isSubjectRoute && index === 1
               ? getSubject(segment)?.name ?? segment

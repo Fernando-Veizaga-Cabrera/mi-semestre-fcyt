@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
+import { GlobalSearch } from "@/global-search/views/components/GlobalSearch";
 import { pageShell } from "@/shared/views/layouts/shell";
-import { Input } from "@/shared/views/components/ui/input";
 
 const modules = [
   { to: "/planificar", label: "Planificar semestre" },
@@ -11,6 +11,12 @@ const modules = [
 ];
 
 export const TopHeader = () => {
+  const { pathname, search } = useLocation();
+  const initialQuery =
+    pathname === "/buscar"
+      ? new URLSearchParams(search).get("q") ?? ""
+      : "";
+
   return (
     <header className="sticky top-0 z-50 bg-brand text-brand-foreground shadow-[0_2px_10px_rgba(11,58,117,0.25)]">
       <div
@@ -64,16 +70,10 @@ export const TopHeader = () => {
           ))}
         </nav>
 
-        <div className="group relative hidden w-full max-w-[380px] lg:block lg:justify-self-end">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand-muted group-focus-within:text-muted-foreground"
-          />
-          <Input
-            type="search"
-            placeholder="Buscar materia, código o docente"
-            aria-label="Buscar materia, código o docente"
-            className="h-10 rounded-lg border-transparent bg-white/15 pl-[38px] text-brand-foreground placeholder:text-brand-muted hover:bg-white/20 focus-visible:border-card focus-visible:bg-card focus-visible:text-foreground focus-visible:ring-3 focus-visible:ring-white/40"
+        <div className="hidden w-full max-w-[380px] lg:block lg:justify-self-end">
+          <GlobalSearch
+            key={`${pathname}?${search}`}
+            initialQuery={initialQuery}
           />
         </div>
 
