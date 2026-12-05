@@ -1,7 +1,6 @@
 import { Search } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { GlobalSearch } from '@/global-search/views/components/GlobalSearch';
-import { pageShell } from '@/shared/views/layouts/shell';
 
 const modules = [
   { to: '/planificar', label: 'Planificar semestre' },
@@ -17,9 +16,7 @@ export const TopHeader = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-brand text-brand-foreground shadow-[0_2px_10px_rgba(11,58,117,0.25)]">
-      <div
-        className={`${pageShell} flex items-center gap-3 py-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-3`}
-      >
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 2xl:px-12 flex items-center gap-3 py-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-3">
         <Link
           to="/planificar"
           className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none"
