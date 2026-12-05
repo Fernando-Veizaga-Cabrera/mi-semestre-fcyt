@@ -1,4 +1,4 @@
-import { normalizeText } from "@/shared/utils/text";
+import { normalizeText } from '@/shared/utils/text';
 
 export const HighlightedText = ({
   text,

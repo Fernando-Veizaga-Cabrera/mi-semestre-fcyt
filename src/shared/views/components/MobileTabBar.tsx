@@ -1,12 +1,12 @@
-import { CalendarDays, Clock, List, Search, Users } from "lucide-react";
-import { NavLink } from "react-router";
+import { CalendarDays, Clock, List, Search, Users } from 'lucide-react';
+import { NavLink } from 'react-router';
 
 const items = [
-  { to: "/planificar", label: "Planificar", icon: CalendarDays },
-  { to: "/oferta", label: "Oferta", icon: List },
-  { to: "/horarios", label: "Horarios", icon: Clock },
-  { to: "/docentes", label: "Docentes", icon: Users },
-  { to: "/buscar", label: "Buscar", icon: Search },
+  { to: '/planificar', label: 'Planificar', icon: CalendarDays },
+  { to: '/oferta', label: 'Oferta', icon: List },
+  { to: '/horarios', label: 'Horarios', icon: Clock },
+  { to: '/docentes', label: 'Docentes', icon: Users },
+  { to: '/buscar', label: 'Buscar', icon: Search },
 ];
 
 export const MobileTabBar = () => {
@@ -23,10 +23,10 @@ export const MobileTabBar = () => {
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `relative flex flex-col items-center gap-1 px-1 pb-2.5 pt-2 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              `relative flex flex-col items-center gap-1 px-1 pt-2 pb-2.5 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                 isActive
-                  ? "text-brand"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? 'text-brand'
+                  : 'text-muted-foreground hover:text-foreground'
               }`
             }
           >

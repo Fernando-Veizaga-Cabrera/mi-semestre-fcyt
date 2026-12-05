@@ -1,38 +1,36 @@
-import { ChevronLeft } from "lucide-react";
-import { Link } from "react-router";
-import { itemsForTeacher } from "@/shared/services/academic";
-import type { Teacher } from "@/shared/types/academic";
-import { ScheduleWeek } from "@/shared/views/components/ScheduleWeek";
-import { Button } from "@/shared/views/components/ui/button";
-import { Card, CardContent } from "@/shared/views/components/ui/card";
-import { TeacherGroupsTable } from "@/teachers/views/components/TeacherGroupsTable";
+import { ChevronLeft } from 'lucide-react';
+import { Link } from 'react-router';
+import { itemsForTeacher } from '@/shared/services/academic';
+import type { Teacher } from '@/shared/types/academic';
+import { ScheduleWeek } from '@/shared/views/components/ScheduleWeek';
+import { Button } from '@/shared/views/components/ui/button';
+import { Card, CardContent } from '@/shared/views/components/ui/card';
+import { TeacherGroupsTable } from '@/teachers/views/components/TeacherGroupsTable';
 
-const currentTerm = "II-2026";
+const currentTerm = 'II-2026';
 
 const nameParticles = new Set([
-  "de",
-  "del",
-  "la",
-  "las",
-  "los",
-  "y",
-  "da",
-  "das",
-  "do",
-  "dos",
-  "van",
-  "von",
+  'de',
+  'del',
+  'la',
+  'las',
+  'los',
+  'y',
+  'da',
+  'das',
+  'do',
+  'dos',
+  'van',
+  'von',
 ]);
 
 const initialsFor = (name: string) => {
   const parts = name
     .split(/\s+/)
-    .filter(
-      (part) => part && !nameParticles.has(part.toLowerCase()),
-    );
+    .filter((part) => part && !nameParticles.has(part.toLowerCase()));
 
   if (!parts.length) {
-    return "?";
+    return '?';
   }
 
   const first = parts[0][0];
@@ -43,9 +41,7 @@ const initialsFor = (name: string) => {
 
 export const TeacherProfile = ({ teacher }: { teacher: Teacher }) => {
   const items = itemsForTeacher(teacher.id);
-  const subjectCount = new Set(
-    items.map((item) => item.subject.code),
-  ).size;
+  const subjectCount = new Set(items.map((item) => item.subject.code)).size;
 
   return (
     <div className="min-w-0 space-y-4">
@@ -66,12 +62,12 @@ export const TeacherProfile = ({ teacher }: { teacher: Teacher }) => {
             {initialsFor(teacher.name)}
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[22px] font-bold leading-tight tracking-tight">
+            <h2 className="text-[22px] leading-tight font-bold tracking-tight">
               {teacher.name}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Gestión {currentTerm} · {subjectCount}{" "}
-              {subjectCount === 1 ? "materia" : "materias"}
+              Gestión {currentTerm} · {subjectCount}{' '}
+              {subjectCount === 1 ? 'materia' : 'materias'}
             </p>
           </div>
         </CardContent>
@@ -79,9 +75,7 @@ export const TeacherProfile = ({ teacher }: { teacher: Teacher }) => {
 
       <Card className="py-0 shadow-card ring-border-soft">
         <CardContent className="space-y-3 p-5">
-          <h3 className="text-lg font-semibold">
-            Materias, horarios y aulas
-          </h3>
+          <h3 className="text-lg font-semibold">Materias, horarios y aulas</h3>
           <TeacherGroupsTable items={items} />
         </CardContent>
       </Card>

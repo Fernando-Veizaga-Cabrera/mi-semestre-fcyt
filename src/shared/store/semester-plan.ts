@@ -1,13 +1,13 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import type { PlanSelection } from "@/shared/services/planning";
-import type { CareerId, Level } from "@/shared/types/academic";
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import type { PlanSelection } from '@/shared/services/planning';
+import type { CareerId, Level } from '@/shared/types/academic';
 
-export type PlanView = "list" | "week";
+export type PlanView = 'list' | 'week';
 
 export type PlanSnapshot = {
-  careerId: CareerId | "";
-  level: Level | "";
+  careerId: CareerId | '';
+  level: Level | '';
   selection: PlanSelection;
   started: boolean;
 };
@@ -17,8 +17,8 @@ type PlanState = PlanSnapshot & {
   query: string;
   validationAttempted: boolean;
   conflictGroupId: string | null;
-  setCareerId: (careerId: CareerId | "") => void;
-  setLevel: (level: Level | "") => void;
+  setCareerId: (careerId: CareerId | '') => void;
+  setLevel: (level: Level | '') => void;
   setStarted: (started: boolean) => void;
   setSelection: (subjectId: string, groupId: string | undefined) => void;
   replaceSelection: (selection: PlanSelection) => void;
@@ -33,12 +33,12 @@ type PlanState = PlanSnapshot & {
 export const useSemesterPlan = create<PlanState>()(
   persist(
     (set) => ({
-      careerId: "",
-      level: "",
+      careerId: '',
+      level: '',
       selection: {},
       started: false,
-      view: "week",
-      query: "",
+      view: 'week',
+      query: '',
       validationAttempted: false,
       conflictGroupId: null,
       setCareerId: (careerId) => set({ careerId }),
@@ -69,11 +69,10 @@ export const useSemesterPlan = create<PlanState>()(
       setQuery: (query) => set({ query }),
       setValidationAttempted: (validationAttempted) =>
         set({ validationAttempted }),
-      setConflictGroupId: (conflictGroupId) =>
-        set({ conflictGroupId }),
+      setConflictGroupId: (conflictGroupId) => set({ conflictGroupId }),
     }),
     {
-      name: "mi-semestre-fcyt-plan",
+      name: 'mi-semestre-fcyt-plan',
       partialize: (state) => ({
         careerId: state.careerId,
         level: state.level,
@@ -81,6 +80,6 @@ export const useSemesterPlan = create<PlanState>()(
         started: state.started,
         view: state.view,
       }),
-    },
-  ),
+    }
+  )
 );

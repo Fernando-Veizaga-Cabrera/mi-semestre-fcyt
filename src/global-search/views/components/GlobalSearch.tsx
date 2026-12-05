@@ -1,11 +1,6 @@
-import { RotateCcw, Search } from "lucide-react";
-import {
-  useEffect,
-  useMemo,
-  useState,
-  type KeyboardEvent,
-} from "react";
-import { useNavigate } from "react-router";
+import { RotateCcw, Search } from 'lucide-react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { useNavigate } from 'react-router';
 import {
   formatEntryMeta,
   isValidQuery,
@@ -14,52 +9,48 @@ import {
   suggestCorrection,
   type SubjectSearchEntry,
   type TeacherSearchEntry,
-} from "@/shared/services/search";
-import { useSearchStore } from "@/shared/store/search";
-import { useSemesterPlan } from "@/shared/store/semester-plan";
-import type { CareerId, Level } from "@/shared/types/academic";
-import { HighlightedText } from "@/shared/views/components/HighlightedText";
-import { Input } from "@/shared/views/components/ui/input";
+} from '@/shared/services/search';
+import { useSearchStore } from '@/shared/store/search';
+import { useSemesterPlan } from '@/shared/store/semester-plan';
+import type { CareerId, Level } from '@/shared/types/academic';
+import { HighlightedText } from '@/shared/views/components/HighlightedText';
+import { Input } from '@/shared/views/components/ui/input';
 
 type RecentOption = {
-  kind: "recent";
+  kind: 'recent';
   id: string;
   query: string;
   label: string;
 };
 
 type SubjectOption = {
-  kind: "subject";
+  kind: 'subject';
   id: string;
   entry: SubjectSearchEntry;
 };
 
 type TeacherOption = {
-  kind: "teacher";
+  kind: 'teacher';
   id: string;
   entry: TeacherSearchEntry;
 };
 
 type AllOption = {
-  kind: "all";
+  kind: 'all';
   id: string;
   query: string;
   count: number;
 };
 
 type CorrectionOption = {
-  kind: "correction";
+  kind: 'correction';
   id: string;
   query: string;
   label: string;
 };
 
 type SearchOption =
-  | RecentOption
-  | SubjectOption
-  | TeacherOption
-  | AllOption
-  | CorrectionOption;
+  RecentOption | SubjectOption | TeacherOption | AllOption | CorrectionOption;
 
 type SearchSection = {
   id: string;
@@ -69,7 +60,7 @@ type SearchSection = {
 };
 
 export const GlobalSearch = ({
-  initialQuery = "",
+  initialQuery = '',
 }: {
   initialQuery?: string;
 }) => {
@@ -79,20 +70,20 @@ export const GlobalSearch = ({
   const [activeIndex, setActiveIndex] = useState(-1);
   const { recent, addRecent } = useSearchStore();
   const { careerId, level } = useSemesterPlan();
-  const suggestionCareer = (careerId || "sistemas") as CareerId;
-  const suggestionLevel = (level || "A") as Level;
+  const suggestionCareer = (careerId || 'sistemas') as CareerId;
+  const suggestionLevel = (level || 'A') as Level;
 
   const suggestionEntries = useMemo(
     () =>
       searchIndex
         .filter(
           (entry): entry is SubjectSearchEntry =>
-            entry.type === "subject" &&
+            entry.type === 'subject' &&
             entry.careerId === suggestionCareer &&
-            entry.level === suggestionLevel,
+            entry.level === suggestionLevel
         )
         .slice(0, 3),
-    [suggestionCareer, suggestionLevel],
+    [suggestionCareer, suggestionLevel]
   );
 
   const sections = useMemo<SearchSection[]>(() => {
@@ -101,21 +92,21 @@ export const GlobalSearch = ({
     if (!term) {
       return [
         {
-          id: "recent",
-          title: "Búsquedas recientes",
-          empty: "Sin búsquedas recientes.",
+          id: 'recent',
+          title: 'Búsquedas recientes',
+          empty: 'Sin búsquedas recientes.',
           options: recent.map((value, index) => ({
-            kind: "recent",
+            kind: 'recent',
             id: `recent-${index}`,
             query: value,
             label: value,
           })),
         },
         {
-          id: "suggestions",
+          id: 'suggestions',
           title: `Sugerencias de tu nivel (${suggestionLevel})`,
           options: suggestionEntries.map((entry) => ({
-            kind: "subject",
+            kind: 'subject',
             id: `suggestion-${entry.id}`,
             entry,
           })),
@@ -129,25 +120,19 @@ export const GlobalSearch = ({
 
     const matches = searchEntries(term);
     const subjects = matches
-      .filter(
-        (entry): entry is SubjectSearchEntry =>
-          entry.type === "subject",
-      )
+      .filter((entry): entry is SubjectSearchEntry => entry.type === 'subject')
       .slice(0, 4);
     const teachers = matches
-      .filter(
-        (entry): entry is TeacherSearchEntry =>
-          entry.type === "teacher",
-      )
+      .filter((entry): entry is TeacherSearchEntry => entry.type === 'teacher')
       .slice(0, 3);
     const nextSections: SearchSection[] = [];
 
     if (subjects.length) {
       nextSections.push({
-        id: "subjects",
-        title: "Materias",
+        id: 'subjects',
+        title: 'Materias',
         options: subjects.map((entry) => ({
-          kind: "subject",
+          kind: 'subject',
           id: `subject-${entry.id}`,
           entry,
         })),
@@ -156,10 +141,10 @@ export const GlobalSearch = ({
 
     if (teachers.length) {
       nextSections.push({
-        id: "teachers",
-        title: "Docentes",
+        id: 'teachers',
+        title: 'Docentes',
         options: teachers.map((entry) => ({
-          kind: "teacher",
+          kind: 'teacher',
           id: `teacher-${entry.id}`,
           entry,
         })),
@@ -168,11 +153,11 @@ export const GlobalSearch = ({
 
     if (matches.length) {
       nextSections.push({
-        id: "all",
+        id: 'all',
         options: [
           {
-            kind: "all",
-            id: "all",
+            kind: 'all',
+            id: 'all',
             query: term,
             count: matches.length,
           },
@@ -181,19 +166,19 @@ export const GlobalSearch = ({
     } else {
       const correction = suggestCorrection(term);
       nextSections.push({
-        id: "no-results",
-        title: "Sin coincidencias",
+        id: 'no-results',
+        title: 'Sin coincidencias',
         options: correction
           ? [
               {
-                kind: "correction",
-                id: "correction",
+                kind: 'correction',
+                id: 'correction',
                 query: correction.title,
                 label: correction.title,
               },
             ]
           : [],
-        empty: correction ? undefined : "No encontramos materias ni docentes.",
+        empty: correction ? undefined : 'No encontramos materias ni docentes.',
       });
     }
 
@@ -209,7 +194,7 @@ export const GlobalSearch = ({
 
     document
       .getElementById(`global-search-option-${activeIndex}`)
-      ?.scrollIntoView({ block: "nearest" });
+      ?.scrollIntoView({ block: 'nearest' });
   }, [activeIndex]);
 
   const close = () => {
@@ -230,19 +215,19 @@ export const GlobalSearch = ({
   };
 
   const selectOption = (option: SearchOption) => {
-    if (option.kind === "recent" || option.kind === "all") {
+    if (option.kind === 'recent' || option.kind === 'all') {
       submitSearch(option.query);
       return;
     }
 
-    if (option.kind === "correction") {
+    if (option.kind === 'correction') {
       submitSearch(option.query);
       return;
     }
 
     close();
 
-    if (option.kind === "subject") {
+    if (option.kind === 'subject') {
       navigate(`/oferta?materia=${option.entry.id}`);
       return;
     }
@@ -251,7 +236,7 @@ export const GlobalSearch = ({
   };
 
   const renderOption = (option: SearchOption) => {
-    if (option.kind === "recent") {
+    if (option.kind === 'recent') {
       return (
         <>
           <RotateCcw
@@ -263,7 +248,7 @@ export const GlobalSearch = ({
       );
     }
 
-    if (option.kind === "all") {
+    if (option.kind === 'all') {
       return (
         <span className="flex min-w-0 items-center justify-between gap-2">
           <span className="truncate font-medium">
@@ -276,7 +261,7 @@ export const GlobalSearch = ({
       );
     }
 
-    if (option.kind === "correction") {
+    if (option.kind === 'correction') {
       return (
         <span>
           ¿Quisiste decir <b>{option.label}</b>?
@@ -297,7 +282,7 @@ export const GlobalSearch = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "ArrowDown") {
+    if (event.key === 'ArrowDown') {
       event.preventDefault();
       setOpen(true);
 
@@ -306,12 +291,12 @@ export const GlobalSearch = ({
       }
 
       setActiveIndex((current) =>
-        current >= flatOptions.length - 1 ? 0 : current + 1,
+        current >= flatOptions.length - 1 ? 0 : current + 1
       );
       return;
     }
 
-    if (event.key === "ArrowUp") {
+    if (event.key === 'ArrowUp') {
       event.preventDefault();
       setOpen(true);
 
@@ -320,12 +305,12 @@ export const GlobalSearch = ({
       }
 
       setActiveIndex((current) =>
-        current <= 0 ? flatOptions.length - 1 : current - 1,
+        current <= 0 ? flatOptions.length - 1 : current - 1
       );
       return;
     }
 
-    if (event.key === "Enter") {
+    if (event.key === 'Enter') {
       event.preventDefault();
       const active = flatOptions[activeIndex];
 
@@ -337,33 +322,28 @@ export const GlobalSearch = ({
       return;
     }
 
-    if (event.key === "Escape") {
+    if (event.key === 'Escape') {
       event.preventDefault();
       close();
     }
   };
 
   const term = query.trim();
-  const showHint =
-    Boolean(term) && isValidQuery(term) && term.length < 2;
+  const showHint = Boolean(term) && isValidQuery(term) && term.length < 2;
   const showInvalid = Boolean(term) && !isValidQuery(term);
 
   return (
     <div
       className="group relative"
       onBlur={(event) => {
-        if (
-          !event.currentTarget.contains(
-            event.relatedTarget as Node | null,
-          )
-        ) {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           close();
         }
       }}
     >
       <Search
         aria-hidden="true"
-        className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-brand-muted group-focus-within:text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-brand-muted group-focus-within:text-muted-foreground"
       />
       <Input
         type="search"
@@ -398,8 +378,8 @@ export const GlobalSearch = ({
         >
           {showInvalid && (
             <p className="px-2 py-3 text-sm text-destructive">
-              Escribe al menos una letra o número. Por ejemplo:
-              “Cálculo” o “2008054”.
+              Escribe al menos una letra o número. Por ejemplo: “Cálculo” o
+              “2008054”.
             </p>
           )}
 
@@ -417,53 +397,49 @@ export const GlobalSearch = ({
                 role="group"
                 aria-label={section.title}
                 className={
-                  section.id === "all"
-                    ? "mt-1 border-t border-border pt-1"
+                  section.id === 'all'
+                    ? 'mt-1 border-t border-border pt-1'
                     : undefined
                 }
               >
                 {section.title && (
-                  <p className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="px-2 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                     {section.title}
                   </p>
                 )}
 
-                {section.options.length ? (
-                  section.options.map((option) => {
-                    const index = flatOptions.findIndex(
-                      (item) => item.id === option.id,
-                    );
+                {section.options.length
+                  ? section.options.map((option) => {
+                      const index = flatOptions.findIndex(
+                        (item) => item.id === option.id
+                      );
 
-                    return (
-                      <button
-                        key={option.id}
-                        id={`global-search-option-${index}`}
-                        type="button"
-                        role="option"
-                        tabIndex={-1}
-                        aria-selected={activeIndex === index}
-                        onMouseDown={(event) =>
-                          event.preventDefault()
-                        }
-                        onMouseEnter={() => setActiveIndex(index)}
-                        onClick={() => selectOption(option)}
-                        className={`flex w-full items-start gap-2 rounded-sm px-2 py-2 text-left transition-colors ${
-                          activeIndex === index
-                            ? "bg-accent"
-                            : "hover:bg-muted/70"
-                        }`}
-                      >
-                        {renderOption(option)}
-                      </button>
-                    );
-                  })
-                ) : (
-                  section.empty && (
-                    <p className="px-2 pb-2 text-sm text-muted-foreground">
-                      {section.empty}
-                    </p>
-                  )
-                )}
+                      return (
+                        <button
+                          key={option.id}
+                          id={`global-search-option-${index}`}
+                          type="button"
+                          role="option"
+                          tabIndex={-1}
+                          aria-selected={activeIndex === index}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onMouseEnter={() => setActiveIndex(index)}
+                          onClick={() => selectOption(option)}
+                          className={`flex w-full items-start gap-2 rounded-sm px-2 py-2 text-left transition-colors ${
+                            activeIndex === index
+                              ? 'bg-accent'
+                              : 'hover:bg-muted/70'
+                          }`}
+                        >
+                          {renderOption(option)}
+                        </button>
+                      );
+                    })
+                  : section.empty && (
+                      <p className="px-2 pb-2 text-sm text-muted-foreground">
+                        {section.empty}
+                      </p>
+                    )}
               </div>
             ))}
         </div>

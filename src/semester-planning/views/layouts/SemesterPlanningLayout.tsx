@@ -1,5 +1,5 @@
-import { Outlet } from "react-router";
-import { PlanningSidebar } from "@/semester-planning/views/components/PlanningSidebar";
+import { Outlet } from 'react-router';
+import { PlanningSidebar } from '@/semester-planning/views/components/PlanningSidebar';
 
 export const SemesterPlanningLayout = () => {
   return (

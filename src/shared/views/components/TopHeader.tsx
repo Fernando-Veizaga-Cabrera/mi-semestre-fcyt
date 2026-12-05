@@ -1,21 +1,19 @@
-import { Search } from "lucide-react";
-import { Link, NavLink, useLocation } from "react-router";
-import { GlobalSearch } from "@/global-search/views/components/GlobalSearch";
-import { pageShell } from "@/shared/views/layouts/shell";
+import { Search } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { GlobalSearch } from '@/global-search/views/components/GlobalSearch';
+import { pageShell } from '@/shared/views/layouts/shell';
 
 const modules = [
-  { to: "/planificar", label: "Planificar semestre" },
-  { to: "/oferta", label: "Oferta académica" },
-  { to: "/horarios", label: "Horarios" },
-  { to: "/docentes", label: "Docentes" },
+  { to: '/planificar', label: 'Planificar semestre' },
+  { to: '/oferta', label: 'Oferta académica' },
+  { to: '/horarios', label: 'Horarios' },
+  { to: '/docentes', label: 'Docentes' },
 ];
 
 export const TopHeader = () => {
   const { pathname, search } = useLocation();
   const initialQuery =
-    pathname === "/buscar"
-      ? new URLSearchParams(search).get("q") ?? ""
-      : "";
+    pathname === '/buscar' ? (new URLSearchParams(search).get('q') ?? '') : '';
 
   return (
     <header className="sticky top-0 z-50 bg-brand text-brand-foreground shadow-[0_2px_10px_rgba(11,58,117,0.25)]">
@@ -24,7 +22,7 @@ export const TopHeader = () => {
       >
         <Link
           to="/planificar"
-          className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-foreground"
+          className="flex min-w-0 items-center gap-2.5 rounded-sm focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none"
         >
           <span className="grid size-[38px] shrink-0 place-items-center rounded-lg bg-card text-xs font-bold tracking-wide text-brand">
             FCyT
@@ -48,10 +46,10 @@ export const TopHeader = () => {
               key={module.to}
               to={module.to}
               className={({ isActive }) =>
-                `relative rounded-md px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-foreground ${
+                `relative rounded-md px-3 py-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none ${
                   isActive
-                    ? "bg-white/15 text-brand-foreground"
-                    : "text-brand-muted hover:bg-white/10 hover:text-brand-foreground"
+                    ? 'bg-white/15 text-brand-foreground'
+                    : 'text-brand-muted hover:bg-white/10 hover:text-brand-foreground'
                 }`
               }
             >
@@ -80,7 +78,7 @@ export const TopHeader = () => {
         <Link
           to="/buscar"
           aria-label="Buscar"
-          className="ml-auto rounded-md p-2 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-foreground lg:hidden"
+          className="ml-auto rounded-md p-2 transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:outline-none lg:hidden"
         >
           <Search aria-hidden="true" className="size-5" />
         </Link>

@@ -1,33 +1,29 @@
-import { subjects } from "@/shared/data";
+import { subjects } from '@/shared/data';
 import {
   getCareer,
   groupsFor,
   itemsForTeacher,
   teachersForDirectory,
-} from "@/shared/services/academic";
-import type {
-  Career,
-  CareerId,
-  Level,
-} from "@/shared/types/academic";
-import type { Turn } from "@/shared/types/schedule";
-import { getTurn } from "@/shared/utils/schedule";
-import { normalizeText } from "@/shared/utils/text";
+} from '@/shared/services/academic';
+import type { Career, CareerId, Level } from '@/shared/types/academic';
+import type { Turn } from '@/shared/types/schedule';
+import { getTurn } from '@/shared/utils/schedule';
+import { normalizeText } from '@/shared/utils/text';
 
-export type SearchOrder = "name" | "type";
+export type SearchOrder = 'name' | 'type';
 
 export type SearchFiltersState = {
   type: {
     subject: boolean;
     teacher: boolean;
   };
-  careerId: CareerId | "all";
+  careerId: CareerId | 'all';
   levels: Level[];
   turns: Turn[];
 };
 
 export type SubjectSearchEntry = {
-  type: "subject";
+  type: 'subject';
   id: string;
   title: string;
   code: string;
@@ -39,7 +35,7 @@ export type SubjectSearchEntry = {
 };
 
 export type TeacherSearchEntry = {
-  type: "teacher";
+  type: 'teacher';
   id: string;
   title: string;
   careers: Career[];
@@ -50,19 +46,17 @@ export type TeacherSearchEntry = {
 
 export type SearchEntry = SubjectSearchEntry | TeacherSearchEntry;
 
-const turnOrder: Turn[] = ["Mañana", "Tarde", "Noche"];
+const turnOrder: Turn[] = ['Mañana', 'Tarde', 'Noche'];
 
 const sortTurns = (turns: Turn[]) =>
-  [...turns].sort(
-    (a, b) => turnOrder.indexOf(a) - turnOrder.indexOf(b),
-  );
+  [...turns].sort((a, b) => turnOrder.indexOf(a) - turnOrder.indexOf(b));
 
 const subjectTurns = (subjectId: string) =>
   sortTurns([
     ...new Set(
       groupsFor(subjectId).flatMap((group) =>
-        group.sessions.map((session) => getTurn(session.start)),
-      ),
+        group.sessions.map((session) => getTurn(session.start))
+      )
     ),
   ]);
 
@@ -92,7 +86,7 @@ const teacherEntry = (teacher: {
   }
 
   return {
-    type: "teacher",
+    type: 'teacher',
     id: teacher.id,
     title: teacher.name,
     careers: [...careers.values()],
@@ -107,19 +101,19 @@ export const searchIndex: SearchEntry[] = [
     const career = getCareer(subject.careerId);
 
     return {
-      type: "subject" as const,
+      type: 'subject' as const,
       id: subject.id,
       title: subject.name,
       code: subject.code,
       careerId: subject.careerId,
-      careerName: career?.name ?? "",
+      careerName: career?.name ?? '',
       level: subject.level,
       groupCount: groupsFor(subject.id).length,
       turns: subjectTurns(subject.id),
     };
   }),
   ...teachersForDirectory.map(teacherEntry),
-].sort((a, b) => a.title.localeCompare(b.title, "es"));
+].sort((a, b) => a.title.localeCompare(b.title, 'es'));
 
 export const isValidQuery = (query: string) =>
   /[a-z0-9]/i.test(normalizeText(query));
@@ -133,27 +127,22 @@ export const searchEntries = (query: string) => {
 
   return searchIndex.filter((entry) =>
     normalizeText(
-      `${entry.title} ${
-        entry.type === "subject" ? entry.code : ""
-      }`,
-    ).includes(term),
+      `${entry.title} ${entry.type === 'subject' ? entry.code : ''}`
+    ).includes(term)
   );
 };
 
 export const filterSearchEntries = (
   entries: SearchEntry[],
-  filters: SearchFiltersState,
+  filters: SearchFiltersState
 ) =>
   entries.filter((entry) => {
     if (!filters.type[entry.type]) {
       return false;
     }
 
-    if (entry.type === "subject") {
-      if (
-        filters.careerId !== "all" &&
-        entry.careerId !== filters.careerId
-      ) {
+    if (entry.type === 'subject') {
+      if (filters.careerId !== 'all' && entry.careerId !== filters.careerId) {
         return false;
       }
 
@@ -162,7 +151,7 @@ export const filterSearchEntries = (
       }
     } else {
       if (
-        filters.careerId !== "all" &&
+        filters.careerId !== 'all' &&
         !entry.careers.some((career) => career.id === filters.careerId)
       ) {
         return false;
@@ -176,16 +165,13 @@ export const filterSearchEntries = (
     return entry.turns.some((turn) => filters.turns.includes(turn));
   });
 
-export const sortSearchEntries = (
-  entries: SearchEntry[],
-  order: SearchOrder,
-) =>
+export const sortSearchEntries = (entries: SearchEntry[], order: SearchOrder) =>
   [...entries].sort((a, b) => {
-    if (order === "type" && a.type !== b.type) {
-      return a.type === "subject" ? -1 : 1;
+    if (order === 'type' && a.type !== b.type) {
+      return a.type === 'subject' ? -1 : 1;
     }
 
-    return a.title.localeCompare(b.title, "es");
+    return a.title.localeCompare(b.title, 'es');
   });
 
 const levenshtein = (a: string, b: string) => {
@@ -200,7 +186,7 @@ const levenshtein = (a: string, b: string) => {
       distances[j] = Math.min(
         distances[j] + 1,
         distances[j - 1] + 1,
-        previous + (a[i - 1] === b[j - 1] ? 0 : 1),
+        previous + (a[i - 1] === b[j - 1] ? 0 : 1)
       );
       previous = current;
     }
@@ -223,9 +209,7 @@ export const suggestCorrection = (query: string) => {
     const title = normalizeText(entry.title);
     const distance = Math.min(
       levenshtein(term, title),
-      ...title
-        .split(/\s+/)
-        .map((word) => levenshtein(term, word)),
+      ...title.split(/\s+/).map((word) => levenshtein(term, word))
     );
 
     if (distance < bestDistance) {
@@ -241,7 +225,7 @@ export const formatTurns = (turns: Turn[]) => {
   const names = sortTurns(turns).map((turn) => turn.toLowerCase());
 
   if (!names.length) {
-    return "";
+    return '';
   }
 
   const first = names[0].charAt(0).toUpperCase() + names[0].slice(1);
@@ -251,38 +235,34 @@ export const formatTurns = (turns: Turn[]) => {
   }
 
   return `${first}${
-    names.length === 2
-      ? " y "
-      : `, ${names.slice(1, -1).join(", ")} y `
+    names.length === 2 ? ' y ' : `, ${names.slice(1, -1).join(', ')} y `
   }${names[names.length - 1]}`;
 };
 
 export const formatEntrySubtitle = (entry: SearchEntry) => {
-  if (entry.type === "subject") {
+  if (entry.type === 'subject') {
     return [
       entry.careerName,
       `Nivel ${entry.level}`,
-      `${entry.groupCount} ${
-        entry.groupCount === 1 ? "grupo" : "grupos"
-      }`,
+      `${entry.groupCount} ${entry.groupCount === 1 ? 'grupo' : 'grupos'}`,
       formatTurns(entry.turns),
     ]
       .filter(Boolean)
-      .join(" · ");
+      .join(' · ');
   }
 
-  const careers = entry.careers.map((career) => career.name).join(" · ");
+  const careers = entry.careers.map((career) => career.name).join(' · ');
 
-  return `Dicta ${entry.subjectNames.join(", ")}${
-    careers ? ` · ${careers}` : ""
+  return `Dicta ${entry.subjectNames.join(', ')}${
+    careers ? ` · ${careers}` : ''
   }`;
 };
 
 export const formatEntryMeta = (entry: SearchEntry) =>
-  entry.type === "subject"
+  entry.type === 'subject'
     ? `${
-        entry.careerId === "sistemas" ? "Sistemas" : "Informática"
+        entry.careerId === 'sistemas' ? 'Sistemas' : 'Informática'
       } · ${entry.code} · Nivel ${entry.level}`
-    : `Dicta ${entry.subjectNames.slice(0, 2).join(", ")}${
-        entry.subjectNames.length > 2 ? "…" : ""
+    : `Dicta ${entry.subjectNames.slice(0, 2).join(', ')}${
+        entry.subjectNames.length > 2 ? '…' : ''
       }`;

@@ -1,16 +1,16 @@
-import { createBrowserRouter, Navigate } from "react-router";
-import { PlanningPage } from "@/semester-planning/views/pages/PlanningPage";
-import { SemesterPlanningLayout } from "@/semester-planning/views/layouts/SemesterPlanningLayout";
-import { AcademicOfferPage } from "@/academic-offer/views/pages/AcademicOfferPage";
-import { SchedulesPage } from "@/schedules/views/pages/SchedulesPage";
-import { TeachersPage } from "@/teachers/views/pages/TeachersPage";
-import { SearchPage } from "@/global-search/views/pages/SearchPage";
-import { AppLayout } from "@/shared/views/layouts/AppLayout";
-import { NotFound } from "@/shared/views/pages/NotFound";
+import { createBrowserRouter, Navigate } from 'react-router';
+import { PlanningPage } from '@/semester-planning/views/pages/PlanningPage';
+import { SemesterPlanningLayout } from '@/semester-planning/views/layouts/SemesterPlanningLayout';
+import { AcademicOfferPage } from '@/academic-offer/views/pages/AcademicOfferPage';
+import { SchedulesPage } from '@/schedules/views/pages/SchedulesPage';
+import { TeachersPage } from '@/teachers/views/pages/TeachersPage';
+import { SearchPage } from '@/global-search/views/pages/SearchPage';
+import { AppLayout } from '@/shared/views/layouts/AppLayout';
+import { NotFound } from '@/shared/views/pages/NotFound';
 
 export const router = createBrowserRouter([
   {
-    path: "/",
+    path: '/',
     element: <AppLayout />,
     children: [
       {
@@ -18,7 +18,7 @@ export const router = createBrowserRouter([
         element: <Navigate to="/planificar" replace />,
       },
       {
-        path: "planificar",
+        path: 'planificar',
         element: <SemesterPlanningLayout />,
         children: [
           {
@@ -26,33 +26,33 @@ export const router = createBrowserRouter([
             element: <PlanningPage />,
           },
           {
-            path: "materia/:subjectId",
+            path: 'materia/:subjectId',
             element: <PlanningPage />,
           },
         ],
       },
       {
-        path: "oferta",
+        path: 'oferta',
         element: <AcademicOfferPage />,
       },
       {
-        path: "horarios",
+        path: 'horarios',
         element: <SchedulesPage />,
       },
       {
-        path: "docentes",
+        path: 'docentes',
         element: <TeachersPage />,
       },
       {
-        path: "docentes/:teacherId",
+        path: 'docentes/:teacherId',
         element: <TeachersPage />,
       },
       {
-        path: "buscar",
+        path: 'buscar',
         element: <SearchPage />,
       },
       {
-        path: "*",
+        path: '*',
         element: <NotFound />,
       },
     ],

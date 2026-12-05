@@ -1,45 +1,41 @@
-import { useState, type ChangeEvent } from "react";
-import { careers } from "@/shared/data";
+import { useState, type ChangeEvent } from 'react';
+import { careers } from '@/shared/data';
 import {
   getSubject,
   groupsForLevel,
   levelsFor,
   subjectsForLevel,
-} from "@/shared/services/academic";
-import type { CareerId, Level } from "@/shared/types/academic";
-import type { ScheduleItem, Turn } from "@/shared/types/schedule";
-import { getTurn } from "@/shared/utils/schedule";
-import { ScheduleList } from "@/shared/views/components/ScheduleList";
-import { ScheduleWeek } from "@/shared/views/components/ScheduleWeek";
-import { Button } from "@/shared/views/components/ui/button";
-import { Card, CardContent } from "@/shared/views/components/ui/card";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from "@/shared/views/components/ui/tabs";
+} from '@/shared/services/academic';
+import type { CareerId, Level } from '@/shared/types/academic';
+import type { ScheduleItem, Turn } from '@/shared/types/schedule';
+import { getTurn } from '@/shared/utils/schedule';
+import { ScheduleList } from '@/shared/views/components/ScheduleList';
+import { ScheduleWeek } from '@/shared/views/components/ScheduleWeek';
+import { Button } from '@/shared/views/components/ui/button';
+import { Card, CardContent } from '@/shared/views/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/shared/views/components/ui/tabs';
 
-type View = "list" | "week";
-type TurnFilter = Turn | "Todos";
+type View = 'list' | 'week';
+type TurnFilter = Turn | 'Todos';
 
-const turnos: TurnFilter[] = ["Todos", "Mañana", "Tarde", "Noche"];
+const turnos: TurnFilter[] = ['Todos', 'Mañana', 'Tarde', 'Noche'];
 
 const fieldClass =
-  "h-[42px] w-full cursor-pointer rounded-sm border border-border-strong bg-card px-3 text-[15px] text-foreground outline-none transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25";
+  'h-[42px] w-full cursor-pointer rounded-sm border border-border-strong bg-card px-3 text-[15px] text-foreground outline-none transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25';
 
 export const SchedulesPage = () => {
-  const [careerId, setCareerId] = useState<CareerId>("sistemas");
-  const [level, setLevel] = useState<Level>("A");
-  const [turno, setTurno] = useState<TurnFilter>("Todos");
-  const [subjectId, setSubjectId] = useState("all");
-  const [view, setView] = useState<View>("list");
+  const [careerId, setCareerId] = useState<CareerId>('sistemas');
+  const [level, setLevel] = useState<Level>('A');
+  const [turno, setTurno] = useState<TurnFilter>('Todos');
+  const [subjectId, setSubjectId] = useState('all');
+  const [view, setView] = useState<View>('list');
 
   const levels = levelsFor(careerId);
   const levelSubjects = subjectsForLevel(careerId, level);
   const careerName =
-    careers.find((career) => career.id === careerId)?.name ?? "";
+    careers.find((career) => career.id === careerId)?.name ?? '';
   const selectedSubject = levelSubjects.find(
-    (subject) => subject.id === subjectId,
+    (subject) => subject.id === subjectId
   );
 
   const items: ScheduleItem[] = groupsForLevel(careerId, level).flatMap(
@@ -51,43 +47,41 @@ export const SchedulesPage = () => {
         return [];
       }
 
-      if (subjectId !== "all" && subject.id !== subjectId) {
+      if (subjectId !== 'all' && subject.id !== subjectId) {
         return [];
       }
 
-      if (turno !== "Todos" && getTurn(firstSession.start) !== turno) {
+      if (turno !== 'Todos' && getTurn(firstSession.start) !== turno) {
         return [];
       }
 
       return [{ subject, group }];
-    },
+    }
   );
 
   const firstSubjectId = (nextCareer: CareerId, nextLevel: Level) =>
-    subjectsForLevel(nextCareer, nextLevel)[0]?.id ?? "all";
+    subjectsForLevel(nextCareer, nextLevel)[0]?.id ?? 'all';
 
   const handleCareerChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const nextCareer = event.target.value as CareerId;
-    const nextLevel = levelsFor(nextCareer)[0] ?? "A";
+    const nextLevel = levelsFor(nextCareer)[0] ?? 'A';
     setCareerId(nextCareer);
     setLevel(nextLevel);
     setSubjectId(
-      view === "week" ? firstSubjectId(nextCareer, nextLevel) : "all",
+      view === 'week' ? firstSubjectId(nextCareer, nextLevel) : 'all'
     );
   };
 
   const handleLevelChange = (nextLevel: Level) => {
     setLevel(nextLevel);
-    setSubjectId(
-      view === "week" ? firstSubjectId(careerId, nextLevel) : "all",
-    );
+    setSubjectId(view === 'week' ? firstSubjectId(careerId, nextLevel) : 'all');
   };
 
   const handleViewChange = (value: string) => {
     const nextView = value as View;
     setView(nextView);
 
-    if (nextView === "week" && subjectId === "all") {
+    if (nextView === 'week' && subjectId === 'all') {
       setSubjectId(firstSubjectId(careerId, level));
     }
   };
@@ -96,13 +90,11 @@ export const SchedulesPage = () => {
     <section className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-[28px] font-bold tracking-tight">
-            Horarios
-          </h1>
+          <h1 className="text-[28px] font-bold tracking-tight">Horarios</h1>
           <p className="text-muted-foreground">
             {careerName} · Nivel {level}
-            {selectedSubject ? ` · ${selectedSubject.name}` : ""} ·{" "}
-            {items.length} {items.length === 1 ? "grupo" : "grupos"}
+            {selectedSubject ? ` · ${selectedSubject.name}` : ''} ·{' '}
+            {items.length} {items.length === 1 ? 'grupo' : 'grupos'}
           </p>
         </div>
 
@@ -162,8 +154,8 @@ export const SchedulesPage = () => {
                   onClick={() => handleLevelChange(option)}
                   className={`h-[42px] min-w-11 rounded-sm px-2 text-xs font-semibold ${
                     level === option
-                      ? "border-brand bg-brand text-brand-foreground hover:bg-brand hover:text-brand-foreground"
-                      : "border-border-strong bg-card text-foreground hover:border-brand hover:bg-accent"
+                      ? 'border-brand bg-brand text-brand-foreground hover:bg-brand hover:text-brand-foreground'
+                      : 'border-border-strong bg-card text-foreground hover:border-brand hover:bg-accent'
                   }`}
                 >
                   {option}
@@ -190,8 +182,8 @@ export const SchedulesPage = () => {
                   onClick={() => setTurno(option)}
                   className={`h-[42px] rounded-sm px-3 text-xs font-semibold ${
                     turno === option
-                      ? "border-brand bg-accent text-brand hover:bg-accent"
-                      : "border-border-strong bg-card text-foreground hover:border-brand hover:bg-accent"
+                      ? 'border-brand bg-accent text-brand hover:bg-accent'
+                      : 'border-border-strong bg-card text-foreground hover:border-brand hover:bg-accent'
                   }`}
                 >
                   {option}
@@ -228,14 +220,14 @@ export const SchedulesPage = () => {
             <p className="text-sm text-muted-foreground">
               Probá con otra materia, otro turno o otro nivel.
             </p>
-            {(turno !== "Todos" || subjectId !== "all") && (
+            {(turno !== 'Todos' || subjectId !== 'all') && (
               <Button
                 type="button"
                 variant="outline"
                 className="border-border-strong bg-card text-brand hover:border-brand hover:bg-accent"
                 onClick={() => {
-                  setTurno("Todos");
-                  setSubjectId("all");
+                  setTurno('Todos');
+                  setSubjectId('all');
                 }}
               >
                 Limpiar filtros
@@ -246,13 +238,13 @@ export const SchedulesPage = () => {
       ) : (
         <Card className="py-0 shadow-card ring-border-soft">
           <CardContent className="space-y-3 p-5">
-            {view === "week" && subjectId === "all" && (
+            {view === 'week' && subjectId === 'all' && (
               <p className="text-sm text-muted-foreground">
-                Hay muchos grupos. Elegí una materia para ver la semana
-                con más detalle.
+                Hay muchos grupos. Elegí una materia para ver la semana con más
+                detalle.
               </p>
             )}
-            {view === "list" ? (
+            {view === 'list' ? (
               <ScheduleList items={items} />
             ) : (
               <ScheduleWeek items={items} />

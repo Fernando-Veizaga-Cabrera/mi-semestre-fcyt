@@ -1,27 +1,23 @@
-import { Search, Trash2 } from "lucide-react";
-import { useRef, useState, type ChangeEvent } from "react";
-import { useLocation, useNavigate } from "react-router";
-import { toast } from "sonner";
-import { careers } from "@/shared/data";
-import { levelsFor } from "@/shared/services/academic";
-import { getSelectedItems } from "@/shared/services/planning";
-import { useSemesterPlan } from "@/shared/store/semester-plan";
-import type { CareerId, Level } from "@/shared/types/academic";
-import { formatSessions } from "@/shared/utils/schedule";
-import { cn } from "@/shared/utils/utils";
-import { Badge } from "@/shared/views/components/ui/badge";
-import { Button } from "@/shared/views/components/ui/button";
-import { Card, CardContent } from "@/shared/views/components/ui/card";
-import { Input } from "@/shared/views/components/ui/input";
+import { Search, Trash2 } from 'lucide-react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import { toast } from 'sonner';
+import { careers } from '@/shared/data';
+import { levelsFor } from '@/shared/services/academic';
+import { getSelectedItems } from '@/shared/services/planning';
+import { useSemesterPlan } from '@/shared/store/semester-plan';
+import type { CareerId, Level } from '@/shared/types/academic';
+import { formatSessions } from '@/shared/utils/schedule';
+import { cn } from '@/shared/utils/utils';
+import { Badge } from '@/shared/views/components/ui/badge';
+import { Button } from '@/shared/views/components/ui/button';
+import { Card, CardContent } from '@/shared/views/components/ui/card';
+import { Input } from '@/shared/views/components/ui/input';
 
 const fieldClass =
-  "h-[42px] w-full cursor-pointer rounded-sm border border-border-strong bg-card px-3 text-[15px] text-foreground outline-none transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25";
+  'h-[42px] w-full cursor-pointer rounded-sm border border-border-strong bg-card px-3 text-[15px] text-foreground outline-none transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25';
 
-const steps = [
-  "Carrera y nivel",
-  "Materias y grupos",
-  "Revisar y exportar",
-];
+const steps = ['Carrera y nivel', 'Materias y grupos', 'Revisar y exportar'];
 
 export const PlanningSidebar = () => {
   const navigate = useNavigate();
@@ -49,15 +45,15 @@ export const PlanningSidebar = () => {
   const levelRef = useRef<HTMLButtonElement>(null);
 
   const selectedItems = getSelectedItems(selection).filter(
-    (item) =>
-      item.subject.careerId === careerId &&
-      item.subject.level === level,
+    (item) => item.subject.careerId === careerId && item.subject.level === level
   );
   const selectedCount = selectedItems.length;
   const step = !started || !careerId || !level ? 1 : selectedCount ? 3 : 2;
   const levelOptions = careerId
     ? levelsFor(careerId)
-    : [...new Set([...levelsFor("sistemas"), ...levelsFor("informatica")])].sort();
+    : [
+        ...new Set([...levelsFor('sistemas'), ...levelsFor('informatica')]),
+      ].sort();
   const careerError = validationAttempted && !careerId;
   const levelError = validationAttempted && !level;
 
@@ -69,33 +65,31 @@ export const PlanningSidebar = () => {
   });
 
   const handleCareerChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    const nextCareer = event.target.value as CareerId | "";
+    const nextCareer = event.target.value as CareerId | '';
     const previous = snapshot();
     const nextLevel =
-      nextCareer && level && levelsFor(nextCareer).includes(level)
-        ? level
-        : "";
+      nextCareer && level && levelsFor(nextCareer).includes(level) ? level : '';
 
     setCareerId(nextCareer);
     setLevel(nextLevel);
     setStarted(false);
     setValidationAttempted(false);
-    setQuery("");
+    setQuery('');
     setConflictGroupId(null);
     setConfirmRemove(null);
 
     if (selectedCount) {
       clearSelection();
-      toast.info("Se cambió la carrera y se limpió el horario.", {
+      toast.info('Se cambió la carrera y se limpió el horario.', {
         action: {
-          label: "Deshacer",
+          label: 'Deshacer',
           onClick: () => restorePlan(previous),
         },
       });
     }
 
-    if (pathname !== "/planificar") {
-      navigate("/planificar");
+    if (pathname !== '/planificar') {
+      navigate('/planificar');
     }
   };
 
@@ -108,22 +102,22 @@ export const PlanningSidebar = () => {
     setLevel(nextLevel);
     setStarted(false);
     setValidationAttempted(false);
-    setQuery("");
+    setQuery('');
     setConflictGroupId(null);
     setConfirmRemove(null);
 
     if (selectedCount) {
       clearSelection();
-      toast.info("Se cambió el nivel y se limpió el horario.", {
+      toast.info('Se cambió el nivel y se limpió el horario.', {
         action: {
-          label: "Deshacer",
+          label: 'Deshacer',
           onClick: () => restorePlan(previous),
         },
       });
     }
 
-    if (pathname !== "/planificar") {
-      navigate("/planificar");
+    if (pathname !== '/planificar') {
+      navigate('/planificar');
     }
   };
 
@@ -142,14 +136,14 @@ export const PlanningSidebar = () => {
 
     setValidationAttempted(false);
     setStarted(true);
-    navigate("/planificar");
+    navigate('/planificar');
   };
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
 
-    if (pathname !== "/planificar") {
-      navigate("/planificar");
+    if (pathname !== '/planificar') {
+      navigate('/planificar');
     }
   };
 
@@ -160,7 +154,7 @@ export const PlanningSidebar = () => {
     setConflictGroupId(null);
     toast.success(`Quitaste ${subjectName} de tu horario.`, {
       action: {
-        label: "Deshacer",
+        label: 'Deshacer',
         onClick: () => replaceSelection(previous),
       },
     });
@@ -182,24 +176,24 @@ export const PlanningSidebar = () => {
             {steps.map((label, index) => {
               const number = index + 1;
               const state =
-                number < step ? "done" : number === step ? "now" : "next";
+                number < step ? 'done' : number === step ? 'now' : 'next';
 
               return (
                 <div key={label} className="min-w-0 space-y-1">
                   <div
                     className={cn(
-                      "h-1 rounded-sm",
-                      state === "next" ? "bg-border" : "bg-brand",
+                      'h-1 rounded-sm',
+                      state === 'next' ? 'bg-border' : 'bg-brand'
                     )}
                   />
                   <p
                     className={cn(
-                      "text-[11px] leading-tight",
-                      state === "now"
-                        ? "font-semibold text-brand"
-                        : state === "done"
-                          ? "text-foreground"
-                          : "text-muted-foreground",
+                      'text-[11px] leading-tight',
+                      state === 'now'
+                        ? 'font-semibold text-brand'
+                        : state === 'done'
+                          ? 'text-foreground'
+                          : 'text-muted-foreground'
                     )}
                   >
                     {number}. {label}
@@ -220,11 +214,11 @@ export const PlanningSidebar = () => {
             value={careerId}
             onChange={handleCareerChange}
             aria-invalid={careerError}
-            aria-describedby={careerError ? "plan-career-error" : undefined}
+            aria-describedby={careerError ? 'plan-career-error' : undefined}
             className={cn(
               fieldClass,
               careerError &&
-                "border-destructive focus-visible:border-destructive",
+                'border-destructive focus-visible:border-destructive'
             )}
           >
             <option value="" disabled>
@@ -253,7 +247,7 @@ export const PlanningSidebar = () => {
           <div
             role="group"
             aria-labelledby="plan-level-label"
-            aria-describedby={levelError ? "plan-level-error" : undefined}
+            aria-describedby={levelError ? 'plan-level-error' : undefined}
             className="flex flex-wrap items-center gap-1.5"
           >
             {levelOptions.map((option, index) => (
@@ -265,10 +259,10 @@ export const PlanningSidebar = () => {
                 aria-pressed={level === option}
                 onClick={() => handleLevelChange(option)}
                 className={cn(
-                  "h-[42px] min-w-10 rounded-sm px-2 text-xs font-semibold",
+                  'h-[42px] min-w-10 rounded-sm px-2 text-xs font-semibold',
                   level === option
-                    ? "border-brand bg-brand text-brand-foreground hover:bg-brand hover:text-brand-foreground"
-                    : "border-border-strong bg-card text-foreground hover:border-brand hover:bg-accent",
+                    ? 'border-brand bg-brand text-brand-foreground hover:bg-brand hover:text-brand-foreground'
+                    : 'border-border-strong bg-card text-foreground hover:border-brand hover:bg-accent'
                 )}
               >
                 {option}
@@ -295,7 +289,7 @@ export const PlanningSidebar = () => {
           <div className="relative">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             />
             <Input
               id="plan-search"
@@ -305,10 +299,10 @@ export const PlanningSidebar = () => {
               onChange={(event) => handleQueryChange(event.target.value)}
               placeholder={
                 started
-                  ? "Buscar materia de tu nivel"
-                  : "Elegí carrera y nivel para buscar"
+                  ? 'Buscar materia de tu nivel'
+                  : 'Elegí carrera y nivel para buscar'
               }
-              className="h-[42px] rounded-sm border-border-strong bg-card pl-9 pr-3 text-[15px] placeholder:text-subtle focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:bg-muted md:text-[15px]"
+              className="h-[42px] rounded-sm border-border-strong bg-card pr-3 pl-9 text-[15px] placeholder:text-subtle focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:bg-muted md:text-[15px]"
             />
           </div>
         </div>
@@ -319,16 +313,14 @@ export const PlanningSidebar = () => {
               <span className="text-sm font-semibold">
                 Mis materias ({selectedCount})
               </span>
-              <Badge className="bg-success-bg text-success">
-                Sin cruces
-              </Badge>
+              <Badge className="bg-success-bg text-success">Sin cruces</Badge>
             </div>
 
             <div className="max-h-[260px] space-y-1.5 overflow-y-auto pr-1">
               {selectedItems.map(({ subject, group }) => {
                 const rooms = [
                   ...new Set(group.sessions.map((session) => session.room)),
-                ].join(", ");
+                ].join(', ');
 
                 return (
                   <div
@@ -369,7 +361,7 @@ export const PlanningSidebar = () => {
                             {subject.name}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">
-                            Grupo {group.code} ·{" "}
+                            Grupo {group.code} ·{' '}
                             {formatSessions(group.sessions)}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">
@@ -399,11 +391,7 @@ export const PlanningSidebar = () => {
         <div className="space-y-1.5">
           {!started ? (
             <>
-              <Button
-                type="button"
-                className="w-full"
-                onClick={handleStart}
-              >
+              <Button type="button" className="w-full" onClick={handleStart}>
                 Ver materias
               </Button>
               {(!careerId || !level) && (

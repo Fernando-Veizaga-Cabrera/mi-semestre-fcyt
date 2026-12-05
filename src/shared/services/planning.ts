@@ -1,15 +1,11 @@
-import {
-  getGroup,
-  getSubject,
-  groupsFor,
-} from "@/shared/services/academic";
+import { getGroup, getSubject, groupsFor } from '@/shared/services/academic';
 import type {
   ClassSession,
   CourseGroup,
   Subject,
-} from "@/shared/types/academic";
-import type { ScheduleItem } from "@/shared/types/schedule";
-import { toMinutes } from "@/shared/utils/schedule";
+} from '@/shared/types/academic';
+import type { ScheduleItem } from '@/shared/types/schedule';
+import { toMinutes } from '@/shared/utils/schedule';
 
 export type PlanSelection = Record<string, string>;
 
@@ -25,9 +21,7 @@ const sessionsOverlap = (a: ClassSession, b: ClassSession) =>
   toMinutes(a.start) < toMinutes(b.end) &&
   toMinutes(b.start) < toMinutes(a.end);
 
-export const getSelectedItems = (
-  selection: PlanSelection,
-): ScheduleItem[] =>
+export const getSelectedItems = (selection: PlanSelection): ScheduleItem[] =>
   Object.entries(selection)
     .flatMap(([subjectId, groupId]) => {
       const subject = getSubject(subjectId);
@@ -35,12 +29,12 @@ export const getSelectedItems = (
 
       return subject && group ? [{ subject, group }] : [];
     })
-    .sort((a, b) => a.subject.name.localeCompare(b.subject.name, "es"));
+    .sort((a, b) => a.subject.name.localeCompare(b.subject.name, 'es'));
 
 export const findConflict = (
   item: ScheduleItem,
   selection: PlanSelection,
-  ignoreSubjectId?: string,
+  ignoreSubjectId?: string
 ): ScheduleConflict | null => {
   for (const other of getSelectedItems(selection)) {
     if (other.subject.id === item.subject.id) {
@@ -70,7 +64,7 @@ export const findConflict = (
 
 export const groupsWithoutConflict = (
   subjectId: string,
-  selection: PlanSelection,
+  selection: PlanSelection
 ) => {
   const subject = getSubject(subjectId);
 
@@ -79,7 +73,6 @@ export const groupsWithoutConflict = (
   }
 
   return groupsFor(subjectId).filter(
-    (group) =>
-      !findConflict({ subject, group }, selection, subjectId),
+    (group) => !findConflict({ subject, group }, selection, subjectId)
   );
 };

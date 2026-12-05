@@ -1,9 +1,9 @@
-import { TriangleAlert } from "lucide-react";
-import { useEffect, useRef } from "react";
-import type { ScheduleConflict } from "@/shared/services/planning";
-import type { CourseGroup, Subject } from "@/shared/types/academic";
-import { formatSessions } from "@/shared/utils/schedule";
-import { Button } from "@/shared/views/components/ui/button";
+import { TriangleAlert } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import type { ScheduleConflict } from '@/shared/services/planning';
+import type { CourseGroup, Subject } from '@/shared/types/academic';
+import { formatSessions } from '@/shared/utils/schedule';
+import { Button } from '@/shared/views/components/ui/button';
 
 export const ConflictAlert = ({
   subject,
@@ -29,7 +29,7 @@ export const ConflictAlert = ({
       return;
     }
 
-    node.scrollIntoView({ block: "center", behavior: "smooth" });
+    node.scrollIntoView({ block: 'center', behavior: 'smooth' });
     node.focus({ preventScroll: true });
   }, [group.id]);
 
@@ -41,16 +41,13 @@ export const ConflictAlert = ({
       className="rounded-sm border border-warning/40 bg-warning-bg p-4 text-sm text-warning outline-none focus-visible:ring-2 focus-visible:ring-warning/40"
     >
       <div className="flex items-start gap-3">
-        <TriangleAlert
-          aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0"
-        />
+        <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <div className="space-y-2">
           <p className="font-semibold">Cruce de horario</p>
           <p>
-            El grupo {group.code} de {subject.name} choca con{" "}
-            <b>{conflict.subject.name}</b> (
-            {formatSessions([conflict.session])}).
+            El grupo {group.code} de {subject.name} choca con{' '}
+            <b>{conflict.subject.name}</b> ({formatSessions([conflict.session])}
+            ).
           </p>
 
           {alternatives.length ? (
@@ -76,8 +73,8 @@ export const ConflictAlert = ({
             </div>
           ) : (
             <p>
-              Ningún grupo de esta materia entra sin cruces. Podés
-              cambiar el grupo de {conflict.subject.name}.
+              Ningún grupo de esta materia entra sin cruces. Podés cambiar el
+              grupo de {conflict.subject.name}.
             </p>
           )}
 

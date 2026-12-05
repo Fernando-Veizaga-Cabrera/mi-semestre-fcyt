@@ -1,10 +1,10 @@
-import { findConflict, type PlanSelection } from "@/shared/services/planning";
-import type { CourseGroup, Subject } from "@/shared/types/academic";
-import { formatSessions } from "@/shared/utils/schedule";
-import { cn } from "@/shared/utils/utils";
-import { Badge } from "@/shared/views/components/ui/badge";
-import { Button } from "@/shared/views/components/ui/button";
-import { TeacherHoverLink } from "@/shared/views/components/TeacherHoverLink";
+import { findConflict, type PlanSelection } from '@/shared/services/planning';
+import type { CourseGroup, Subject } from '@/shared/types/academic';
+import { formatSessions } from '@/shared/utils/schedule';
+import { cn } from '@/shared/utils/utils';
+import { Badge } from '@/shared/views/components/ui/badge';
+import { Button } from '@/shared/views/components/ui/button';
+import { TeacherHoverLink } from '@/shared/views/components/TeacherHoverLink';
 
 export const GroupTable = ({
   subject,
@@ -26,7 +26,7 @@ export const GroupTable = ({
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Grupos de {subject.name}</caption>
         <thead>
-          <tr className="border-b border-border bg-muted text-xs uppercase tracking-wide text-muted-foreground">
+          <tr className="border-b border-border bg-muted text-xs tracking-wide text-muted-foreground uppercase">
             <th className="px-4 py-2.5 font-semibold">Grupo</th>
             <th className="px-4 py-2.5 font-semibold">Docente</th>
             <th className="px-4 py-2.5 font-semibold">Días y hora</th>
@@ -42,19 +42,19 @@ export const GroupTable = ({
             const conflict = findConflict(
               { subject, group },
               selection,
-              subject.id,
+              subject.id
             );
             const rooms = [
               ...new Set(group.sessions.map((session) => session.room)),
-            ].join(", ");
+            ].join(', ');
 
             return (
               <tr
                 key={group.id}
                 className={cn(
-                  "border-b border-border last:border-0 hover:bg-muted/40",
-                  selected && "bg-success-bg/40",
-                  preview && !selected && "bg-warning-bg/60",
+                  'border-b border-border last:border-0 hover:bg-muted/40',
+                  selected && 'bg-success-bg/40',
+                  preview && !selected && 'bg-warning-bg/60'
                 )}
               >
                 <td className="px-4 py-3 font-medium">{group.code}</td>
@@ -65,7 +65,7 @@ export const GroupTable = ({
                     group={group}
                   />
                 </td>
-                <td className="px-4 py-3 tabular-nums text-muted-foreground">
+                <td className="px-4 py-3 text-muted-foreground tabular-nums">
                   {formatSessions(group.sessions)}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{rooms}</td>

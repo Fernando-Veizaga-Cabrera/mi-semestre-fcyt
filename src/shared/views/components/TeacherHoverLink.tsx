@@ -1,15 +1,12 @@
-import { Link } from "react-router";
-import {
-  getTeacher,
-  isPlaceholderTeacher,
-} from "@/shared/services/academic";
-import type { CourseGroup } from "@/shared/types/academic";
-import { formatSessions } from "@/shared/utils/schedule";
+import { Link } from 'react-router';
+import { getTeacher, isPlaceholderTeacher } from '@/shared/services/academic';
+import type { CourseGroup } from '@/shared/types/academic';
+import { formatSessions } from '@/shared/utils/schedule';
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@/shared/views/components/ui/hover-card";
+} from '@/shared/views/components/ui/hover-card';
 
 export const TeacherHoverLink = ({
   teacherId,
@@ -23,19 +20,19 @@ export const TeacherHoverLink = ({
   const teacher = getTeacher(teacherId);
 
   if (!teacher || isPlaceholderTeacher(teacher.id)) {
-    return <span className="font-medium">{teacher?.name ?? "—"}</span>;
+    return <span className="font-medium">{teacher?.name ?? '—'}</span>;
   }
 
   const rooms = [
     ...new Set(group.sessions.map((session) => session.room)),
-  ].join(", ");
+  ].join(', ');
 
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
         <Link
           to={`/docentes/${teacher.id}`}
-          className="rounded-sm font-medium text-brand underline decoration-border-strong underline-offset-4 transition-colors hover:text-brand/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-sm font-medium text-brand underline decoration-border-strong underline-offset-4 transition-colors hover:text-brand/80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {teacher.name}
         </Link>
@@ -50,7 +47,7 @@ export const TeacherHoverLink = ({
         </p>
         <Link
           to={`/docentes/${teacher.id}`}
-          className="mt-3 inline-block rounded-sm text-sm font-semibold text-foreground underline-offset-4 hover:text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="mt-3 inline-block rounded-sm text-sm font-semibold text-foreground underline-offset-4 hover:text-brand hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           Ver ficha del docente ›
         </Link>

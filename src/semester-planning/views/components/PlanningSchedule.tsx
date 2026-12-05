@@ -1,17 +1,13 @@
-import { CalendarDays } from "lucide-react";
-import type { PlanView } from "@/shared/store/semester-plan";
-import type { ScheduleItem } from "@/shared/types/schedule";
-import { ScheduleList } from "@/shared/views/components/ScheduleList";
+import { CalendarDays } from 'lucide-react';
+import type { PlanView } from '@/shared/store/semester-plan';
+import type { ScheduleItem } from '@/shared/types/schedule';
+import { ScheduleList } from '@/shared/views/components/ScheduleList';
 import {
   ScheduleWeek,
   type ScheduleGhost,
-} from "@/shared/views/components/ScheduleWeek";
-import { Card, CardContent } from "@/shared/views/components/ui/card";
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from "@/shared/views/components/ui/tabs";
+} from '@/shared/views/components/ScheduleWeek';
+import { Card, CardContent } from '@/shared/views/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/shared/views/components/ui/tabs';
 
 export const PlanningSchedule = ({
   items,
@@ -54,7 +50,7 @@ export const PlanningSchedule = ({
         </div>
 
         {items.length ? (
-          view === "week" ? (
+          view === 'week' ? (
             <ScheduleWeek items={items} ghost={ghost} />
           ) : (
             <ScheduleList items={items} />
@@ -66,8 +62,8 @@ export const PlanningSchedule = ({
             </div>
             <p className="font-semibold">Todavía no elegiste grupos</p>
             <p className="max-w-[44ch] text-sm text-muted-foreground">
-              Abrí una materia, elegí un grupo y el bloque aparecerá acá
-              con su día, hora y aula.
+              Abrí una materia, elegí un grupo y el bloque aparecerá acá con su
+              día, hora y aula.
             </p>
           </div>
         )}

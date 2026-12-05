@@ -1,33 +1,28 @@
-import { AlertCircle, ChevronLeft } from "lucide-react";
-import { useEffect, useRef } from "react";
-import {
-  Link,
-  Navigate,
-  useNavigate,
-  useParams,
-} from "react-router";
-import { toast } from "sonner";
+import { AlertCircle, ChevronLeft } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { toast } from 'sonner';
 import {
   getCareer,
   getGroup,
   getSubject,
   groupsFor,
   subjectsForLevel,
-} from "@/shared/services/academic";
+} from '@/shared/services/academic';
 import {
   findConflict,
   getSelectedItems,
   groupsWithoutConflict,
-} from "@/shared/services/planning";
-import { useSemesterPlan } from "@/shared/store/semester-plan";
-import type { CourseGroup } from "@/shared/types/academic";
-import { normalizeText } from "@/shared/utils/text";
-import { Button } from "@/shared/views/components/ui/button";
-import { Card, CardContent } from "@/shared/views/components/ui/card";
-import { ConflictAlert } from "@/semester-planning/views/components/ConflictAlert";
-import { GroupTable } from "@/semester-planning/views/components/GroupTable";
-import { PlanningSchedule } from "@/semester-planning/views/components/PlanningSchedule";
-import { SubjectCard } from "@/semester-planning/views/components/SubjectCard";
+} from '@/shared/services/planning';
+import { useSemesterPlan } from '@/shared/store/semester-plan';
+import type { CourseGroup } from '@/shared/types/academic';
+import { normalizeText } from '@/shared/utils/text';
+import { Button } from '@/shared/views/components/ui/button';
+import { Card, CardContent } from '@/shared/views/components/ui/card';
+import { ConflictAlert } from '@/semester-planning/views/components/ConflictAlert';
+import { GroupTable } from '@/semester-planning/views/components/GroupTable';
+import { PlanningSchedule } from '@/semester-planning/views/components/PlanningSchedule';
+import { SubjectCard } from '@/semester-planning/views/components/SubjectCard';
 
 export const PlanningPage = () => {
   const navigate = useNavigate();
@@ -98,7 +93,7 @@ export const PlanningPage = () => {
 
   useEffect(() => {
     if (started) {
-      pageRef.current?.scrollIntoView({ block: "start" });
+      pageRef.current?.scrollIntoView({ block: 'start' });
     }
   }, [started, subjectId]);
 
@@ -108,17 +103,12 @@ export const PlanningPage = () => {
 
   const hasContext = Boolean(careerId && level);
   const selectedItems = getSelectedItems(selection).filter(
-    (item) =>
-      item.subject.careerId === careerId &&
-      item.subject.level === level,
+    (item) => item.subject.careerId === careerId && item.subject.level === level
   );
 
   if (!started || !careerId || !level) {
     return (
-      <section
-        ref={pageRef}
-        className="min-w-0 scroll-mt-24 space-y-4"
-      >
+      <section ref={pageRef} className="min-w-0 scroll-mt-24 space-y-4">
         <h1 className="sr-only">Planificar semestre</h1>
 
         {validationAttempted && !hasContext && (
@@ -131,8 +121,8 @@ export const PlanningPage = () => {
               className="mt-0.5 size-4 shrink-0"
             />
             <p>
-              Falta elegir carrera y nivel. Completá los dos campos
-              marcados para ver tus materias.
+              Falta elegir carrera y nivel. Completá los dos campos marcados
+              para ver tus materias.
             </p>
           </div>
         )}
@@ -141,13 +131,13 @@ export const PlanningPage = () => {
           <CardContent className="flex min-h-[420px] flex-col items-center justify-center gap-2 p-10 text-center">
             <h2 className="text-xl font-semibold">
               {hasContext
-                ? "Presioná Ver materias"
-                : "Elige tu carrera y nivel"}
+                ? 'Presioná Ver materias'
+                : 'Elige tu carrera y nivel'}
             </h2>
             <p className="max-w-[48ch] text-sm text-muted-foreground">
               {hasContext
-                ? "Ya elegiste carrera y nivel. Presioná Ver materias para ver tus materias, sus grupos y armar tu horario."
-                : "Así te mostramos tus materias, sus grupos y tu horario semanal."}
+                ? 'Ya elegiste carrera y nivel. Presioná Ver materias para ver tus materias, sus grupos y armar tu horario.'
+                : 'Así te mostramos tus materias, sus grupos y tu horario semanal.'}
             </p>
           </CardContent>
         </Card>
@@ -155,13 +145,12 @@ export const PlanningPage = () => {
     );
   }
 
-  const careerName = getCareer(careerId)?.name ?? "";
+  const careerName = getCareer(careerId)?.name ?? '';
   const levelSubjects = subjectsForLevel(careerId, level);
   const search = normalizeText(query.trim());
   const filteredSubjects = levelSubjects.filter(
     (item) =>
-      !search ||
-      normalizeText(`${item.name} ${item.code}`).includes(search),
+      !search || normalizeText(`${item.name} ${item.code}`).includes(search)
   );
 
   const subjectGroups = subject ? groupsFor(subject.id) : [];
@@ -171,21 +160,15 @@ export const PlanningPage = () => {
       ? { subject, group: conflictGroup }
       : undefined;
   const conflict = conflictCandidate
-    ? findConflict(
-        conflictCandidate,
-        selection,
-        conflictCandidate.subject.id,
-      )
+    ? findConflict(conflictCandidate, selection, conflictCandidate.subject.id)
     : null;
-  const activeConflictGroup = conflict
-    ? conflictCandidate?.group
-    : undefined;
+  const activeConflictGroup = conflict ? conflictCandidate?.group : undefined;
   const alternatives =
     subject && conflict
       ? groupsWithoutConflict(subject.id, selection).filter(
           (group) =>
             group.id !== selection[subject.id] &&
-            group.id !== activeConflictGroup?.id,
+            group.id !== activeConflictGroup?.id
         )
       : [];
   const ghost =
@@ -201,11 +184,7 @@ export const PlanningPage = () => {
       return;
     }
 
-    const conflict = findConflict(
-      { subject, group },
-      selection,
-      subject.id,
-    );
+    const conflict = findConflict({ subject, group }, selection, subject.id);
 
     if (conflict) {
       setConflictGroupId(group.id);
@@ -222,17 +201,14 @@ export const PlanningPage = () => {
 
     toast.success(message, {
       action: {
-        label: "Deshacer",
+        label: 'Deshacer',
         onClick: () => setSelection(subject.id, previousGroupId),
       },
     });
   };
 
   return (
-    <section
-      ref={pageRef}
-      className="min-w-0 scroll-mt-24 space-y-4"
-    >
+    <section ref={pageRef} className="min-w-0 scroll-mt-24 space-y-4">
       <h1 className="sr-only">Planificar semestre</h1>
 
       {subject ? (
@@ -249,14 +225,14 @@ export const PlanningPage = () => {
               </Link>
             </Button>
             <h2 className="text-xl font-bold tracking-tight">
-              Grupos de {subject.name}{" "}
+              Grupos de {subject.name}{' '}
               <span className="font-medium text-muted-foreground">
                 · {subject.code}
               </span>
             </h2>
             <p className="text-sm text-muted-foreground">
-              Nivel {subject.level} · {subjectGroups.length} grupos ·
-              Elegí un grupo para tu horario.
+              Nivel {subject.level} · {subjectGroups.length} grupos · Elegí un
+              grupo para tu horario.
             </p>
           </div>
 
@@ -297,10 +273,10 @@ export const PlanningPage = () => {
               Materias del nivel {level}
             </h2>
             <p className="text-muted-foreground">
-              {careerName} · {filteredSubjects.length}{" "}
-              {filteredSubjects.length === 1 ? "materia" : "materias"}
-              {search ? ` de ${levelSubjects.length}` : ""} · elegí un
-              grupo por materia
+              {careerName} · {filteredSubjects.length}{' '}
+              {filteredSubjects.length === 1 ? 'materia' : 'materias'}
+              {search ? ` de ${levelSubjects.length}` : ''} · elegí un grupo por
+              materia
             </p>
           </div>
 
@@ -317,9 +293,7 @@ export const PlanningPage = () => {
                     subject={item}
                     groupCount={groupsFor(item.id).length}
                     selectedGroupCode={selectedGroup?.code}
-                    onOpen={() =>
-                      navigate(`/planificar/materia/${item.id}`)
-                    }
+                    onOpen={() => navigate(`/planificar/materia/${item.id}`)}
                   />
                 );
               })}
@@ -331,14 +305,13 @@ export const PlanningPage = () => {
                   No hay materias que coincidan con “{query.trim()}”.
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Revisá cómo está escrito o buscá por el código de la
-                  materia.
+                  Revisá cómo está escrito o buscá por el código de la materia.
                 </p>
                 <Button
                   type="button"
                   variant="outline"
                   className="border-border-strong bg-card text-brand hover:border-brand hover:bg-accent"
-                  onClick={() => setQuery("")}
+                  onClick={() => setQuery('')}
                 >
                   Limpiar búsqueda
                 </Button>

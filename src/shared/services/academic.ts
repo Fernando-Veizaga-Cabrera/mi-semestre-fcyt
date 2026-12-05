@@ -1,14 +1,10 @@
-import { careers, groups, subjects, teachers } from "@/shared/data";
-import type {
-  CareerId,
-  Level,
-  Subject,
-} from "@/shared/types/academic";
-import type { ScheduleItem } from "@/shared/types/schedule";
+import { careers, groups, subjects, teachers } from '@/shared/data';
+import type { CareerId, Level, Subject } from '@/shared/types/academic';
+import type { ScheduleItem } from '@/shared/types/schedule';
 
 const placeholderTeacherIds = new Set([
-  "por-designar",
-  "auxiliar-por-designar",
+  'por-designar',
+  'auxiliar-por-designar',
 ]);
 
 export const levelsFor = (careerId: CareerId) => {
@@ -22,26 +18,22 @@ export const levelsFor = (careerId: CareerId) => {
 export const subjectsForLevel = (careerId: CareerId, level: Level) =>
   subjects
     .filter(
-      (subject) =>
-        subject.careerId === careerId && subject.level === level,
+      (subject) => subject.careerId === careerId && subject.level === level
     )
     .sort((a, b) => a.name.localeCompare(b.name));
 
 export const groupsFor = (subjectId: string) =>
   groups
     .filter((group) => group.subjectId === subjectId)
-    .sort((a, b) =>
-      a.code.localeCompare(b.code, undefined, { numeric: true }),
-    );
+    .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
 
 export const groupsForLevel = (careerId: CareerId, level: Level) => {
   const subjectIds = new Set(
     subjects
       .filter(
-        (subject) =>
-          subject.careerId === careerId && subject.level === level,
+        (subject) => subject.careerId === careerId && subject.level === level
       )
-      .map((subject) => subject.id),
+      .map((subject) => subject.id)
   );
 
   return groups.filter((group) => subjectIds.has(group.subjectId));
@@ -64,7 +56,7 @@ export const isPlaceholderTeacher = (teacherId: string) =>
 
 export const teachersForDirectory = teachers
   .filter((teacher) => !isPlaceholderTeacher(teacher.id))
-  .sort((a, b) => a.name.localeCompare(b.name, "es"));
+  .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
 export const itemsForTeacher = (teacherId: string): ScheduleItem[] =>
   groups
@@ -85,5 +77,5 @@ export const subjectsForTeacher = (teacherId: string) => {
     }
   }
 
-  return list.sort((a, b) => a.name.localeCompare(b.name, "es"));
+  return list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
 };

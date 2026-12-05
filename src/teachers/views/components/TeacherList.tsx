@@ -1,14 +1,14 @@
-import { Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import {
   subjectsForTeacher,
   teachersForDirectory,
-} from "@/shared/services/academic";
-import { normalizeText } from "@/shared/utils/text";
-import { Button } from "@/shared/views/components/ui/button";
-import { Card, CardContent } from "@/shared/views/components/ui/card";
-import { Input } from "@/shared/views/components/ui/input";
+} from '@/shared/services/academic';
+import { normalizeText } from '@/shared/utils/text';
+import { Button } from '@/shared/views/components/ui/button';
+import { Card, CardContent } from '@/shared/views/components/ui/card';
+import { Input } from '@/shared/views/components/ui/input';
 
 const HighlightedName = ({ name, query }: { name: string; query: string }) => {
   const term = query.trim();
@@ -30,7 +30,7 @@ const HighlightedName = ({ name, query }: { name: string; query: string }) => {
 };
 
 export const TeacherList = ({ selectedId }: { selectedId?: string }) => {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const selectedRef = useRef<HTMLAnchorElement>(null);
 
   const directory = useMemo(
@@ -39,17 +39,17 @@ export const TeacherList = ({ selectedId }: { selectedId?: string }) => {
         teacher,
         subjects: subjectsForTeacher(teacher.id),
       })),
-    [],
+    []
   );
 
   const term = query.trim();
   const search = normalizeText(term);
   const filtered = directory.filter(
-    ({ teacher }) => !search || normalizeText(teacher.name).includes(search),
+    ({ teacher }) => !search || normalizeText(teacher.name).includes(search)
   );
 
   useEffect(() => {
-    selectedRef.current?.scrollIntoView({ block: "nearest" });
+    selectedRef.current?.scrollIntoView({ block: 'nearest' });
   }, [selectedId]);
 
   return (
@@ -58,16 +58,13 @@ export const TeacherList = ({ selectedId }: { selectedId?: string }) => {
         <h2 className="text-xl font-bold tracking-tight">Docentes</h2>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="teacher-search"
-            className="text-[13px] font-semibold"
-          >
+          <label htmlFor="teacher-search" className="text-[13px] font-semibold">
             Buscar por nombre o apellido
           </label>
           <div className="relative">
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             />
             <Input
               id="teacher-search"
@@ -75,7 +72,7 @@ export const TeacherList = ({ selectedId }: { selectedId?: string }) => {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Ejemplo: Céspedes"
-              className="h-[42px] rounded-sm border-border-strong bg-card pl-9 pr-3 text-[15px] placeholder:text-subtle focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 md:text-[15px]"
+              className="h-[42px] rounded-sm border-border-strong bg-card pr-3 pl-9 text-[15px] placeholder:text-subtle focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 md:text-[15px]"
             />
           </div>
         </div>
@@ -83,7 +80,7 @@ export const TeacherList = ({ selectedId }: { selectedId?: string }) => {
         <p aria-live="polite" className="text-xs text-muted-foreground">
           {term
             ? `${filtered.length} ${
-                filtered.length === 1 ? "coincidencia" : "coincidencias"
+                filtered.length === 1 ? 'coincidencia' : 'coincidencias'
               }`
             : `${directory.length} docentes`}
         </p>
@@ -101,24 +98,24 @@ export const TeacherList = ({ selectedId }: { selectedId?: string }) => {
                   key={teacher.id}
                   ref={isSelected ? selectedRef : undefined}
                   to={`/docentes/${teacher.id}`}
-                  aria-current={isSelected ? "page" : undefined}
-                  className={`block rounded-sm border px-3.5 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  aria-current={isSelected ? 'page' : undefined}
+                  className={`block rounded-sm border px-3.5 py-3 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
                     isSelected
-                      ? "border-brand bg-accent"
-                      : "border-border-soft bg-card hover:border-brand hover:bg-accent/60"
+                      ? 'border-brand bg-accent'
+                      : 'border-border-soft bg-card hover:border-brand hover:bg-accent/60'
                   }`}
                 >
                   <span
                     className={`block truncate text-sm font-semibold ${
-                      isSelected ? "text-brand" : ""
+                      isSelected ? 'text-brand' : ''
                     }`}
                   >
                     <HighlightedName name={teacher.name} query={term} />
                   </span>
                   <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                     {subjects.length
-                      ? subjects.map((subject) => subject.name).join(" · ")
-                      : "Sin materias"}
+                      ? subjects.map((subject) => subject.name).join(' · ')
+                      : 'Sin materias'}
                   </span>
                 </Link>
               );
@@ -133,7 +130,7 @@ export const TeacherList = ({ selectedId }: { selectedId?: string }) => {
               type="button"
               variant="link"
               className="text-brand"
-              onClick={() => setQuery("")}
+              onClick={() => setQuery('')}
             >
               Limpiar búsqueda
             </Button>

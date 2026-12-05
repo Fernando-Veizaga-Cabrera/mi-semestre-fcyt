@@ -1,12 +1,12 @@
-import { Link } from "react-router";
+import { Link } from 'react-router';
 import {
   formatEntrySubtitle,
   type SearchEntry,
-} from "@/shared/services/search";
-import { HighlightedText } from "@/shared/views/components/HighlightedText";
-import { Badge } from "@/shared/views/components/ui/badge";
-import { Button } from "@/shared/views/components/ui/button";
-import { Card, CardContent } from "@/shared/views/components/ui/card";
+} from '@/shared/services/search';
+import { HighlightedText } from '@/shared/views/components/HighlightedText';
+import { Badge } from '@/shared/views/components/ui/badge';
+import { Button } from '@/shared/views/components/ui/button';
+import { Card, CardContent } from '@/shared/views/components/ui/card';
 
 export const SearchResultCard = ({
   entry,
@@ -15,7 +15,7 @@ export const SearchResultCard = ({
   entry: SearchEntry;
   query: string;
 }) => {
-  const isSubject = entry.type === "subject";
+  const isSubject = entry.type === 'subject';
   const href = isSubject
     ? `/oferta?materia=${entry.id}`
     : `/docentes/${entry.id}`;
@@ -27,19 +27,19 @@ export const SearchResultCard = ({
           <Badge
             className={
               isSubject
-                ? "mt-0.5 bg-accent text-brand"
-                : "mt-0.5 bg-muted text-muted-foreground"
+                ? 'mt-0.5 bg-accent text-brand'
+                : 'mt-0.5 bg-muted text-muted-foreground'
             }
           >
-            {isSubject ? "MATERIA" : "DOCENTE"}
+            {isSubject ? 'MATERIA' : 'DOCENTE'}
           </Badge>
 
           <div className="min-w-0">
-            <h3 className="text-base font-semibold leading-snug">
+            <h3 className="text-base leading-snug font-semibold">
               <HighlightedText text={entry.title} query={query} />
-              {entry.type === "subject" && (
+              {entry.type === 'subject' && (
                 <span className="font-medium text-muted-foreground">
-                  {" "}
+                  {' '}
                   · {entry.code}
                 </span>
               )}
@@ -55,9 +55,7 @@ export const SearchResultCard = ({
           variant="outline"
           className="w-full border-border-strong bg-card text-brand hover:border-brand hover:bg-accent sm:w-auto"
         >
-          <Link to={href}>
-            {isSubject ? "Ver grupos" : "Ver ficha"}
-          </Link>
+          <Link to={href}>{isSubject ? 'Ver grupos' : 'Ver ficha'}</Link>
         </Button>
       </CardContent>
     </Card>

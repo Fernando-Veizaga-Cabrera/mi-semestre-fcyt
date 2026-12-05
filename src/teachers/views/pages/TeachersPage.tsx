@@ -1,19 +1,15 @@
-import { User } from "lucide-react";
-import { useEffect } from "react";
-import { useParams } from "react-router";
-import {
-  getTeacher,
-  isPlaceholderTeacher,
-} from "@/shared/services/academic";
-import { Card, CardContent } from "@/shared/views/components/ui/card";
-import { TeacherList } from "@/teachers/views/components/TeacherList";
-import { TeacherProfile } from "@/teachers/views/components/TeacherProfile";
+import { User } from 'lucide-react';
+import { useEffect } from 'react';
+import { useParams } from 'react-router';
+import { getTeacher, isPlaceholderTeacher } from '@/shared/services/academic';
+import { Card, CardContent } from '@/shared/views/components/ui/card';
+import { TeacherList } from '@/teachers/views/components/TeacherList';
+import { TeacherProfile } from '@/teachers/views/components/TeacherProfile';
 
 export const TeachersPage = () => {
   const { teacherId } = useParams<{ teacherId: string }>();
   const found = teacherId ? getTeacher(teacherId) : undefined;
-  const selected =
-    found && !isPlaceholderTeacher(found.id) ? found : undefined;
+  const selected = found && !isPlaceholderTeacher(found.id) ? found : undefined;
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -24,11 +20,11 @@ export const TeachersPage = () => {
       <h1 className="sr-only">Docentes</h1>
 
       <div className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-        <div className={`min-w-0 ${selected ? "hidden lg:block" : ""}`}>
+        <div className={`min-w-0 ${selected ? 'hidden lg:block' : ''}`}>
           <TeacherList selectedId={selected?.id} />
         </div>
 
-        <div className={`min-w-0 ${selected ? "" : "hidden lg:block"}`}>
+        <div className={`min-w-0 ${selected ? '' : 'hidden lg:block'}`}>
           {selected ? (
             <TeacherProfile teacher={selected} />
           ) : (

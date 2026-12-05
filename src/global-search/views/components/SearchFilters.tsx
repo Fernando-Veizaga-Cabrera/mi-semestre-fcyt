@@ -1,19 +1,19 @@
-import { careers } from "@/shared/data";
-import { levelsFor } from "@/shared/services/academic";
+import { careers } from '@/shared/data';
+import { levelsFor } from '@/shared/services/academic';
 import {
   allSearchLevels,
   allSearchTurns,
   useSearchStore,
-} from "@/shared/store/search";
-import type { CareerId } from "@/shared/types/academic";
-import { Button } from "@/shared/views/components/ui/button";
-import { Card, CardContent } from "@/shared/views/components/ui/card";
+} from '@/shared/store/search';
+import type { CareerId } from '@/shared/types/academic';
+import { Button } from '@/shared/views/components/ui/button';
+import { Card, CardContent } from '@/shared/views/components/ui/card';
 
 const fieldClass =
-  "h-9 w-full cursor-pointer rounded-sm border border-border-strong bg-card px-2.5 text-sm text-foreground outline-none transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25";
+  'h-9 w-full cursor-pointer rounded-sm border border-border-strong bg-card px-2.5 text-sm text-foreground outline-none transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25';
 
 const checkboxClass =
-  "size-4 shrink-0 accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  'size-4 shrink-0 accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 export const SearchFilters = () => {
   const {
@@ -28,7 +28,7 @@ export const SearchFilters = () => {
     resetFilters,
   } = useSearchStore();
   const levelOptions =
-    careerId === "all" ? allSearchLevels : levelsFor(careerId);
+    careerId === 'all' ? allSearchLevels : levelsFor(careerId);
 
   return (
     <Card className="py-0 shadow-card ring-border-soft lg:sticky lg:top-[84px]">
@@ -53,9 +53,7 @@ export const SearchFilters = () => {
               <input
                 type="checkbox"
                 checked={type.subject}
-                onChange={(event) =>
-                  setType("subject", event.target.checked)
-                }
+                onChange={(event) => setType('subject', event.target.checked)}
                 className={checkboxClass}
               />
               Materias
@@ -64,9 +62,7 @@ export const SearchFilters = () => {
               <input
                 type="checkbox"
                 checked={type.teacher}
-                onChange={(event) =>
-                  setType("teacher", event.target.checked)
-                }
+                onChange={(event) => setType('teacher', event.target.checked)}
                 className={checkboxClass}
               />
               Docentes
@@ -82,7 +78,7 @@ export const SearchFilters = () => {
             id="search-career"
             value={careerId}
             onChange={(event) =>
-              setCareer(event.target.value as CareerId | "all")
+              setCareer(event.target.value as CareerId | 'all')
             }
             className={fieldClass}
           >

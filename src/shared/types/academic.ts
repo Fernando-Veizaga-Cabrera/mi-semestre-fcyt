@@ -1,8 +1,8 @@
-export type CareerId = "sistemas" | "informatica";
+export type CareerId = 'sistemas' | 'informatica';
 
-export type Level = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J";
+export type Level = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J';
 
-export type Weekday = "LU" | "MA" | "MI" | "JU" | "VI" | "SA";
+export type Weekday = 'LU' | 'MA' | 'MI' | 'JU' | 'VI' | 'SA';
 
 export interface Career {
   id: CareerId;

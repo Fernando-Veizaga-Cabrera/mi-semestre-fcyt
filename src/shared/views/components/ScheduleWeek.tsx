@@ -1,15 +1,15 @@
-import { Fragment } from "react";
-import type { ClassSession, Weekday } from "@/shared/types/academic";
-import type { ScheduleItem } from "@/shared/types/schedule";
-import { classStarts } from "@/shared/utils/schedule";
+import { Fragment } from 'react';
+import type { ClassSession, Weekday } from '@/shared/types/academic';
+import type { ScheduleItem } from '@/shared/types/schedule';
+import { classStarts } from '@/shared/utils/schedule';
 
-const days: Weekday[] = ["LU", "MA", "MI", "JU", "VI", "SA"];
+const days: Weekday[] = ['LU', 'MA', 'MI', 'JU', 'VI', 'SA'];
 
 const blockColors = [
-  "bg-block-1 text-white",
-  "bg-block-2 text-white",
-  "bg-block-3 text-white",
-  "bg-block-4 text-white",
+  'bg-block-1 text-white',
+  'bg-block-2 text-white',
+  'bg-block-3 text-white',
+  'bg-block-4 text-white',
 ];
 
 type Block = {
@@ -35,14 +35,12 @@ export const ScheduleWeek = ({
 
   const usedSlots = [
     ...items.flatMap((item) =>
-      item.group.sessions.map((session) => session.start),
+      item.group.sessions.map((session) => session.start)
     ),
-    ...(ghost
-      ? ghost.item.group.sessions.map((session) => session.start)
-      : []),
+    ...(ghost ? ghost.item.group.sessions.map((session) => session.start) : []),
   ];
   const lastSlot = Math.max(
-    ...usedSlots.map((start) => classStarts.indexOf(start)),
+    ...usedSlots.map((start) => classStarts.indexOf(start))
   );
   const slots = classStarts.slice(0, Math.max(6, lastSlot + 1));
 
@@ -51,16 +49,16 @@ export const ScheduleWeek = ({
   const ghostKeys = new Set(
     ghost
       ? ghost.item.group.sessions.map(
-          (session) => `${session.day}-${session.start}`,
+          (session) => `${session.day}-${session.start}`
         )
-      : [],
+      : []
   );
 
   for (const item of items) {
     if (!colors.has(item.subject.code)) {
       colors.set(
         item.subject.code,
-        blockColors[colors.size % blockColors.length],
+        blockColors[colors.size % blockColors.length]
       );
     }
 
@@ -91,7 +89,7 @@ export const ScheduleWeek = ({
 
         {slots.map((start) => (
           <Fragment key={start}>
-            <div className="pt-1.5 text-xs tabular-nums text-muted-foreground">
+            <div className="pt-1.5 text-xs text-muted-foreground tabular-nums">
               {start}
             </div>
             {days.map((day) => {

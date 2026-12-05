@@ -1,26 +1,23 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { subjects } from "@/shared/data";
-import { levelsFor } from "@/shared/services/academic";
-import type {
-  SearchFiltersState,
-  SearchOrder,
-} from "@/shared/services/search";
-import type { CareerId, Level } from "@/shared/types/academic";
-import type { Turn } from "@/shared/types/schedule";
-import { normalizeText } from "@/shared/utils/text";
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { subjects } from '@/shared/data';
+import { levelsFor } from '@/shared/services/academic';
+import type { SearchFiltersState, SearchOrder } from '@/shared/services/search';
+import type { CareerId, Level } from '@/shared/types/academic';
+import type { Turn } from '@/shared/types/schedule';
+import { normalizeText } from '@/shared/utils/text';
 
 export const allSearchLevels: Level[] = [
   ...new Set(subjects.map((subject) => subject.level)),
 ].sort();
 
-export const allSearchTurns: Turn[] = ["Mañana", "Tarde", "Noche"];
+export const allSearchTurns: Turn[] = ['Mañana', 'Tarde', 'Noche'];
 
 type SearchState = SearchFiltersState & {
   order: SearchOrder;
   recent: string[];
-  setType: (type: "subject" | "teacher", value: boolean) => void;
-  setCareer: (careerId: CareerId | "all") => void;
+  setType: (type: 'subject' | 'teacher', value: boolean) => void;
+  setCareer: (careerId: CareerId | 'all') => void;
   toggleLevel: (level: Level) => void;
   toggleTurn: (turn: Turn) => void;
   setLevels: (levels: Level[]) => void;
@@ -37,10 +34,10 @@ export const useSearchStore = create<SearchState>()(
         subject: true,
         teacher: true,
       },
-      careerId: "all",
+      careerId: 'all',
       levels: allSearchLevels,
       turns: allSearchTurns,
-      order: "name",
+      order: 'name',
       recent: [],
       setType: (type, value) =>
         set((state) => ({
@@ -52,8 +49,7 @@ export const useSearchStore = create<SearchState>()(
       setCareer: (careerId) =>
         set({
           careerId,
-          levels:
-            careerId === "all" ? allSearchLevels : levelsFor(careerId),
+          levels: careerId === 'all' ? allSearchLevels : levelsFor(careerId),
         }),
       toggleLevel: (level) =>
         set((state) => ({
@@ -66,7 +62,7 @@ export const useSearchStore = create<SearchState>()(
           turns: state.turns.includes(turn)
             ? state.turns.filter((item) => item !== turn)
             : allSearchTurns.filter(
-                (item) => item === turn || state.turns.includes(item),
+                (item) => item === turn || state.turns.includes(item)
               ),
         })),
       setLevels: (levels) => set({ levels }),
@@ -78,7 +74,7 @@ export const useSearchStore = create<SearchState>()(
             subject: true,
             teacher: true,
           },
-          careerId: "all",
+          careerId: 'all',
           levels: allSearchLevels,
           turns: allSearchTurns,
         }),
@@ -93,7 +89,7 @@ export const useSearchStore = create<SearchState>()(
           const recent = [
             term,
             ...state.recent.filter(
-              (item) => normalizeText(item) !== normalizeText(term),
+              (item) => normalizeText(item) !== normalizeText(term)
             ),
           ].slice(0, 4);
 
@@ -101,10 +97,10 @@ export const useSearchStore = create<SearchState>()(
         }),
     }),
     {
-      name: "mi-semestre-fcyt-search",
+      name: 'mi-semestre-fcyt-search',
       partialize: (state) => ({
         recent: state.recent,
       }),
-    },
-  ),
+    }
+  )
 );
