@@ -5,8 +5,8 @@ import { router } from "./router/MainRoutes";
 export const MySemesterFcyt = () => {
   return (
     <>
-      <RouterProvider router={router} />
-      <Toaster />
+      <RouterProvider router={router}/>
+      <Toaster/>
     </>
   );
 };

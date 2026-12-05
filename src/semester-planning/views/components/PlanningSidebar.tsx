@@ -413,14 +413,9 @@ export const PlanningSidebar = () => {
               )}
             </>
           ) : (
-            <>
-              <Button type="button" disabled className="w-full">
-                Exportar horario
-              </Button>
-              <p className="text-center text-xs text-muted-foreground">
-                La exportación se habilita en el próximo paso.
-              </p>
-            </>
+            <Button type="button" disabled className="w-full">
+              Exportar horario
+            </Button>
           )}
         </div>
       </CardContent>
