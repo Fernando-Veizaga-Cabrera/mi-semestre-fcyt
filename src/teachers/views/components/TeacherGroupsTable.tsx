@@ -1,6 +1,6 @@
 import { getCareer } from '@/shared/services/academic';
 import type { ScheduleItem } from '@/shared/types/schedule';
-import { formatSessions } from '@/shared/utils/schedule';
+import { formatRooms, formatSessions } from '@/shared/utils/schedule';
 
 const sortItems = (items: ScheduleItem[]) =>
   [...items].sort((a, b) => {
@@ -44,10 +44,6 @@ export const TeacherGroupsTable = ({ items }: { items: ScheduleItem[] }) => {
         </thead>
         <tbody>
           {sortItems(items).map(({ subject, group }) => {
-            const rooms = [
-              ...new Set(group.sessions.map((session) => session.room)),
-            ].join(', ');
-
             return (
               <tr
                 key={group.id}
@@ -66,7 +62,9 @@ export const TeacherGroupsTable = ({ items }: { items: ScheduleItem[] }) => {
                 <td className="px-4 py-3 text-muted-foreground tabular-nums">
                   {formatSessions(group.sessions)}
                 </td>
-                <td className="px-4 py-3 text-muted-foreground">{rooms}</td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {formatRooms(group.sessions)}
+                </td>
               </tr>
             );
           })}

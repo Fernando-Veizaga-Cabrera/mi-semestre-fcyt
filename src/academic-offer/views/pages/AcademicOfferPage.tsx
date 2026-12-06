@@ -1,18 +1,26 @@
-import { Search } from 'lucide-react';
-import { useEffect, useState, type ChangeEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
-import { careers, subjects } from '@/shared/data';
-import { getSubject, groupsFor, levelsFor } from '@/shared/services/academic';
+import { GroupTable } from '@/academic-offer/views/components/GroupTable';
+import {
+  OfferFilters,
+  type OfferOrder,
+} from '@/academic-offer/views/components/OfferFilters';
+import { subjects } from '@/shared/data';
+import {
+  getCareer,
+  getSubject,
+  groupsFor,
+  levelsFor,
+} from '@/shared/services/academic';
 import { findConflict } from '@/shared/services/planning';
+import { useSemesterPlan } from '@/shared/store/semester-plan';
 import type {
   CareerId,
   CourseGroup,
   Level,
   Subject,
 } from '@/shared/types/academic';
-import { useSemesterPlan } from '@/shared/store/semester-plan';
-import { formatSessions, getTurn } from '@/shared/utils/schedule';
 import { normalizeText } from '@/shared/utils/text';
 import {
   Accordion,
@@ -23,125 +31,38 @@ import {
 import { Badge } from '@/shared/views/components/ui/badge';
 import { Button } from '@/shared/views/components/ui/button';
 import { Card, CardContent } from '@/shared/views/components/ui/card';
-import { Input } from '@/shared/views/components/ui/input';
-import { TeacherHoverLink } from '@/shared/views/components/TeacherHoverLink';
-
-type Order = 'name' | 'groups';
-
-const fieldClass =
-  'h-[42px] w-full cursor-pointer rounded-sm border border-border-strong bg-card px-3 text-[15px] text-foreground outline-none transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25';
 
 const groupCount = (subjectId: string) => groupsFor(subjectId).length;
 
-const GroupTable = ({
-  items,
-  subject,
-  selectedGroupId,
-  onSelect,
-}: {
-  items: CourseGroup[];
-  subject: Subject;
-  selectedGroupId?: string;
-  onSelect: (group: CourseGroup) => void;
-}) => {
-  if (!items.length) {
-    return (
-      <p className="pb-3 text-sm text-muted-foreground">
-        Esta materia no tiene grupos cargados.
-      </p>
+const getOffer = (
+  careerId: CareerId,
+  level: Level,
+  query: string,
+  order: OfferOrder
+) => {
+  const search = normalizeText(query.trim());
+
+  return subjects
+    .filter(
+      (subject) => subject.careerId === careerId && subject.level === level
+    )
+    .filter(
+      (subject) =>
+        !search ||
+        normalizeText(`${subject.name} ${subject.code}`).includes(search)
+    )
+    .sort((a, b) =>
+      order === 'name'
+        ? a.name.localeCompare(b.name)
+        : groupCount(b.id) - groupCount(a.id)
     );
-  }
-
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead>
-          <tr className="border-b border-border text-xs text-muted-foreground">
-            <th className="py-2 pr-4 font-semibold">Grupo</th>
-            <th className="py-2 pr-4 font-semibold">Docente</th>
-            <th className="py-2 pr-4 font-semibold">Días y hora</th>
-            <th className="py-2 pr-4 font-semibold">Turno</th>
-            <th className="py-2 pr-4 font-semibold">Aula</th>
-            <th className="py-2 text-right font-semibold">Acción</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((group) => {
-            const rooms = [
-              ...new Set(group.sessions.map((session) => session.room)),
-            ].join(', ');
-            const turn = group.sessions[0]
-              ? getTurn(group.sessions[0].start)
-              : '—';
-
-            return (
-              <tr
-                key={group.id}
-                className="border-b border-border last:border-0 hover:bg-muted/40"
-              >
-                <td className="py-2.5 pr-4 font-medium">{group.code}</td>
-                <td className="py-2.5 pr-4">
-                  <TeacherHoverLink
-                    teacherId={group.teacherId}
-                    subjectName={subject.name}
-                    group={group}
-                  />
-                </td>
-                <td className="py-2.5 pr-4 text-muted-foreground">
-                  {formatSessions(group.sessions)}
-                </td>
-                <td className="py-2.5 pr-4 text-muted-foreground">{turn}</td>
-                <td className="py-2.5 pr-4 text-muted-foreground">{rooms}</td>
-                <td className="py-2.5 text-right">
-                  {selectedGroupId === group.id ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled
-                      className="border-border-strong bg-muted text-muted-foreground"
-                    >
-                      Elegido
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="border-border-strong bg-card text-brand hover:border-brand hover:bg-accent"
-                      onClick={() => onSelect(group)}
-                    >
-                      Elegir grupo
-                    </Button>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
 };
 
 export const AcademicOfferPage = () => {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const materiaId = searchParams.get('materia');
-
-  return (
-    <OfferContent key={materiaId ?? 'oferta'} initialSubjectId={materiaId} />
-  );
-};
-
-const OfferContent = ({
-  initialSubjectId,
-}: {
-  initialSubjectId: string | null;
-}) => {
-  const navigate = useNavigate();
-  const initialSubject = initialSubjectId
-    ? getSubject(initialSubjectId)
-    : undefined;
+  const initialSubject = materiaId ? getSubject(materiaId) : undefined;
   const {
     careerId: planCareerId,
     level: planLevel,
@@ -159,49 +80,43 @@ const OfferContent = ({
   );
   const [level, setLevel] = useState<Level>(initialSubject?.level ?? 'A');
   const [query, setQuery] = useState('');
-  const [order, setOrder] = useState<Order>('name');
+  const [order, setOrder] = useState<OfferOrder>('name');
   const [openIds, setOpenIds] = useState<string[]>(
     initialSubject ? [initialSubject.id] : []
   );
+  const [prevMateriaId, setPrevMateriaId] = useState(materiaId);
 
-  const levels = levelsFor(careerId);
-  const careerName =
-    careers.find((career) => career.id === careerId)?.name ?? '';
-  const search = normalizeText(query.trim());
+  if (materiaId !== prevMateriaId) {
+    setPrevMateriaId(materiaId);
+    setCareerId(initialSubject?.careerId ?? 'sistemas');
+    setLevel(initialSubject?.level ?? 'A');
+    setQuery('');
+    setOrder('name');
+    setOpenIds(initialSubject ? [initialSubject.id] : []);
+  }
 
-  const offer = subjects
-    .filter(
-      (subject) => subject.careerId === careerId && subject.level === level
-    )
-    .filter(
-      (subject) =>
-        !search ||
-        normalizeText(`${subject.name} ${subject.code}`).includes(search)
-    )
-    .sort((a, b) =>
-      order === 'name'
-        ? a.name.localeCompare(b.name)
-        : groupCount(b.id) - groupCount(a.id)
-    );
+  const careerName = getCareer(careerId)?.name ?? '';
+  const offer = getOffer(careerId, level, query, order);
 
   useEffect(() => {
     if (!initialSubject) {
       return;
     }
 
-    const node = document.getElementById(`subject-${initialSubject.id}`);
-
-    if (!node) {
-      return;
-    }
-
-    node.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    document
+      .getElementById(`subject-${initialSubject.id}`)
+      ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, [initialSubject]);
 
-  const handleCareerChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    const nextCareer = event.target.value as CareerId;
+  const handleCareerChange = (nextCareer: CareerId) => {
     setCareerId(nextCareer);
     setLevel(levelsFor(nextCareer)[0] ?? 'A');
+  };
+
+  const openPlanContext = (subject: Subject) => {
+    setPlanCareerId(subject.careerId);
+    setPlanLevel(subject.level);
+    setPlanStarted(true);
   };
 
   const handleChooseGroup = (subject: Subject, group: CourseGroup) => {
@@ -211,8 +126,7 @@ const OfferContent = ({
 
     if (hasSelection && !sameContext) {
       const planCareerName =
-        careers.find((career) => career.id === planCareerId)?.name ??
-        'otra carrera';
+        (planCareerId && getCareer(planCareerId)?.name) || 'otra carrera';
 
       toast.warning(
         `Tu planificador está en ${planCareerName}${
@@ -236,10 +150,9 @@ const OfferContent = ({
     };
     const conflict = findConflict({ subject, group }, selection, subject.id);
 
+    openPlanContext(subject);
+
     if (conflict) {
-      setPlanCareerId(subject.careerId);
-      setPlanLevel(subject.level);
-      setPlanStarted(true);
       setConflictGroupId(group.id);
       navigate(`/planificar/materia/${subject.id}`);
       return;
@@ -250,9 +163,6 @@ const OfferContent = ({
       ? `Cambiaste ${subject.name} al grupo ${group.code}.`
       : `Agregaste ${subject.name} ${group.code} a tu horario.`;
 
-    setPlanCareerId(subject.careerId);
-    setPlanLevel(subject.level);
-    setPlanStarted(true);
     replaceSelection({ ...selection, [subject.id]: group.id });
     setConflictGroupId(null);
 
@@ -268,6 +178,13 @@ const OfferContent = ({
     });
   };
 
+  const emptyTitle = query
+    ? `No hay materias que coincidan con “${query}”`
+    : 'No hay materias para este nivel';
+  const emptyHint = query
+    ? 'Revisá cómo está escrito o buscá por el código de la materia.'
+    : 'Probá con otro nivel o carrera.';
+
   return (
     <section className="space-y-6">
       <div className="space-y-1">
@@ -280,103 +197,22 @@ const OfferContent = ({
         </p>
       </div>
 
-      <Card className="shadow-card ring-border-soft">
-        <CardContent className="grid gap-4 lg:grid-cols-3">
-          <div className="space-y-1.5">
-            <label htmlFor="career" className="text-[13px] font-semibold">
-              Carrera
-            </label>
-            <select
-              id="career"
-              value={careerId}
-              onChange={handleCareerChange}
-              className={fieldClass}
-            >
-              {careers.map((career) => (
-                <option key={career.id} value={career.id}>
-                  {career.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1.5 lg:col-span-2">
-            <span id="level-label" className="text-[13px] font-semibold">
-              Nivel
-            </span>
-            <div
-              role="group"
-              aria-labelledby="level-label"
-              className="flex flex-wrap items-center gap-1.5"
-            >
-              {levels.map((option) => (
-                <Button
-                  key={option}
-                  type="button"
-                  variant="outline"
-                  aria-pressed={level === option}
-                  onClick={() => setLevel(option)}
-                  className={`h-[42px] min-w-11 rounded-sm px-2 text-xs font-semibold ${
-                    level === option
-                      ? 'border-brand bg-brand text-brand-foreground hover:bg-brand hover:text-brand-foreground'
-                      : 'border-border-strong bg-card text-foreground hover:border-brand hover:bg-accent'
-                  }`}
-                >
-                  {option}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1.5 lg:col-span-2">
-            <label htmlFor="query" className="text-[13px] font-semibold">
-              Buscar en la oferta
-            </label>
-            <div className="relative">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                id="query"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Nombre o código"
-                className="h-[42px] rounded-sm border-border-strong bg-card pr-3 pl-9 text-[15px] placeholder:text-subtle focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 md:text-[15px]"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="order" className="text-[13px] font-semibold">
-              Ordenar por
-            </label>
-            <select
-              id="order"
-              value={order}
-              onChange={(event) => setOrder(event.target.value as Order)}
-              className={fieldClass}
-            >
-              <option value="name">Nombre (A-Z)</option>
-              <option value="groups">Más grupos</option>
-            </select>
-          </div>
-        </CardContent>
-      </Card>
+      <OfferFilters
+        careerId={careerId}
+        level={level}
+        query={query}
+        order={order}
+        onCareerChange={handleCareerChange}
+        onLevelChange={setLevel}
+        onQueryChange={setQuery}
+        onOrderChange={setOrder}
+      />
 
       {offer.length === 0 ? (
         <Card className="py-0 shadow-card ring-border-soft">
           <CardContent className="space-y-3 p-8 text-center">
-            <p className="font-medium">
-              {query
-                ? `No hay materias que coincidan con “${query}”`
-                : 'No hay materias para este nivel'}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {query
-                ? 'Revisá cómo está escrito o buscá por el código de la materia.'
-                : 'Probá con otro nivel o carrera.'}
-            </p>
+            <p className="font-medium">{emptyTitle}</p>
+            <p className="text-sm text-muted-foreground">{emptyHint}</p>
             {query && (
               <Button
                 type="button"

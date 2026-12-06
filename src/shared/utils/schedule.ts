@@ -45,6 +45,9 @@ export const getTurn = (start: string): Turn => {
   return 'Noche';
 };
 
+export const formatRooms = (sessions: ClassSession[]) =>
+  [...new Set(sessions.map((session) => session.room))].join(', ');
+
 export const formatSessions = (sessions: ClassSession[]) => {
   const groups = new Map<string, Set<Weekday>>();
 

@@ -4,55 +4,69 @@ import { getSubject, getTeacher } from '@/shared/services/academic';
 
 const labels: Record<string, string> = {
   planificar: 'Planificar semestre',
-  materia: 'Materia',
-  revisar: 'Revisar',
   buscar: 'Buscar',
   oferta: 'Oferta académica',
   horarios: 'Horarios',
   docentes: 'Docentes',
 };
 
-type BreadcrumbPart = {
-  segment: string;
+type BreadcrumbItem = {
   path: string;
-  label?: string;
+  label: string;
+};
+
+const buildBreadcrumbs = (
+  pathname: string,
+  search: string
+): BreadcrumbItem[] => {
+  const segments = pathname.split('/').filter(Boolean);
+
+  if (segments[0] === 'planificar' && segments.length >= 3) {
+    const subjectId = segments[2];
+
+    return [
+      { path: '/planificar', label: labels.planificar },
+      { path: pathname, label: getSubject(subjectId)?.name ?? subjectId },
+    ];
+  }
+
+  if (segments[0] === 'buscar') {
+    const query = new URLSearchParams(search).get('q')?.trim();
+
+    if (query) {
+      return [
+        { path: '/buscar', label: labels.buscar },
+        { path: `${pathname}${search}`, label: `Resultados para “${query}”` },
+      ];
+    }
+  }
+
+  if (segments[0] === 'docentes' && segments.length >= 2) {
+    const teacherId = segments[1];
+
+    return [
+      { path: '/docentes', label: labels.docentes },
+      { path: pathname, label: getTeacher(teacherId)?.name ?? teacherId },
+    ];
+  }
+
+  return segments.map((segment, index) => {
+    const path = `/${segments.slice(0, index + 1).join('/')}`;
+
+    return {
+      path,
+      label: labels[segment] ?? segment,
+    };
+  });
 };
 
 export const Breadcrumbs = () => {
   const { pathname, search } = useLocation();
-  const segments = pathname.split('/').filter(Boolean);
+  const items = buildBreadcrumbs(pathname, search);
 
-  if (!segments.length) {
+  if (!items.length) {
     return null;
   }
-
-  const searchQuery =
-    segments[0] === 'buscar'
-      ? (new URLSearchParams(search).get('q')?.trim() ?? '')
-      : '';
-  const isSearchResults = segments[0] === 'buscar' && Boolean(searchQuery);
-  const isSubjectRoute =
-    segments[0] === 'planificar' &&
-    segments[1] === 'materia' &&
-    segments.length >= 3;
-  const parts: BreadcrumbPart[] = isSubjectRoute
-    ? [
-        { segment: segments[0], path: '/planificar' },
-        { segment: segments[2], path: pathname },
-      ]
-    : isSearchResults
-      ? [
-          { segment: 'buscar', path: '/buscar' },
-          {
-            segment: searchQuery,
-            path: `${pathname}?${search}`,
-            label: `Resultados para “${searchQuery}”`,
-          },
-        ]
-      : segments.map((segment, index) => ({
-          segment,
-          path: `/${segments.slice(0, index + 1).join('/')}`,
-        }));
 
   return (
     <nav
@@ -60,19 +74,11 @@ export const Breadcrumbs = () => {
       className="mx-auto w-full px-4 pt-5 sm:px-6 lg:px-8 2xl:px-12"
     >
       <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-        {parts.map(({ segment, path, label: customLabel }, index) => {
-          const label =
-            customLabel ??
-            labels[segment] ??
-            (isSubjectRoute && index === 1
-              ? (getSubject(segment)?.name ?? segment)
-              : segments[0] === 'docentes' && index === 1
-                ? (getTeacher(segment)?.name ?? segment)
-                : segment);
-          const isLast = index === parts.length - 1;
+        {items.map((item, index) => {
+          const isLast = index === items.length - 1;
 
           return (
-            <li key={path} className="flex items-center gap-1.5">
+            <li key={item.path} className="flex items-center gap-1.5">
               {index > 0 && (
                 <ChevronRight
                   aria-hidden="true"
@@ -84,14 +90,14 @@ export const Breadcrumbs = () => {
                   aria-current="page"
                   className="font-medium text-foreground"
                 >
-                  {label}
+                  {item.label}
                 </span>
               ) : (
                 <Link
-                  to={path}
+                  to={item.path}
                   className="rounded-sm transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                  {label}
+                  {item.label}
                 </Link>
               )}
             </li>

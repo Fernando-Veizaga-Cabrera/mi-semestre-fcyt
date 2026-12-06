@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { getTeacher, isPlaceholderTeacher } from '@/shared/services/academic';
 import type { CourseGroup } from '@/shared/types/academic';
-import { formatSessions } from '@/shared/utils/schedule';
+import { formatRooms, formatSessions } from '@/shared/utils/schedule';
 import {
   HoverCard,
   HoverCardContent,
@@ -23,10 +23,6 @@ export const TeacherHoverLink = ({
     return <span className="font-medium">{teacher?.name ?? '—'}</span>;
   }
 
-  const rooms = [
-    ...new Set(group.sessions.map((session) => session.room)),
-  ].join(', ');
-
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
@@ -43,7 +39,7 @@ export const TeacherHoverLink = ({
           {subjectName} · Grupo {group.code}
         </p>
         <p className="text-sm text-muted-foreground">
-          {formatSessions(group.sessions)} · Aula {rooms}
+          {formatSessions(group.sessions)} · Aula {formatRooms(group.sessions)}
         </p>
         <Link
           to={`/docentes/${teacher.id}`}

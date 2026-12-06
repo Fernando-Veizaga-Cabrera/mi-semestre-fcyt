@@ -1,6 +1,6 @@
 import { findConflict, type PlanSelection } from '@/shared/services/planning';
 import type { CourseGroup, Subject } from '@/shared/types/academic';
-import { formatSessions } from '@/shared/utils/schedule';
+import { formatRooms, formatSessions } from '@/shared/utils/schedule';
 import { cn } from '@/shared/utils/utils';
 import { Badge } from '@/shared/views/components/ui/badge';
 import { Button } from '@/shared/views/components/ui/button';
@@ -44,9 +44,6 @@ export const GroupTable = ({
               selection,
               subject.id
             );
-            const rooms = [
-              ...new Set(group.sessions.map((session) => session.room)),
-            ].join(', ');
 
             return (
               <tr
@@ -68,7 +65,9 @@ export const GroupTable = ({
                 <td className="px-4 py-3 text-muted-foreground tabular-nums">
                   {formatSessions(group.sessions)}
                 </td>
-                <td className="px-4 py-3 text-muted-foreground">{rooms}</td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {formatRooms(group.sessions)}
+                </td>
                 <td className="px-4 py-3">
                   {selected ? (
                     <Badge className="bg-success-bg text-success">

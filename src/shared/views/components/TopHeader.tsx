@@ -11,8 +11,11 @@ const modules = [
 
 export const TopHeader = () => {
   const { pathname, search } = useLocation();
-  const initialQuery =
-    pathname === '/buscar' ? (new URLSearchParams(search).get('q') ?? '') : '';
+
+  const params = new URLSearchParams(search);
+  const query = params.get('q');
+
+  const initialQuery = pathname === '/buscar' ? query : '';
 
   return (
     <header className="sticky top-0 z-50 bg-brand text-brand-foreground shadow-[0_2px_10px_rgba(11,58,117,0.25)]">
@@ -68,7 +71,7 @@ export const TopHeader = () => {
         <div className="hidden w-full max-w-[380px] lg:block lg:justify-self-end">
           <GlobalSearch
             key={`${pathname}?${search}`}
-            initialQuery={initialQuery}
+            initialQuery={initialQuery ?? ''}
           />
         </div>
 

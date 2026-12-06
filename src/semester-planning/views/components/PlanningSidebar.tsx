@@ -7,7 +7,7 @@ import { levelsFor } from '@/shared/services/academic';
 import { getSelectedItems } from '@/shared/services/planning';
 import { useSemesterPlan } from '@/shared/store/semester-plan';
 import type { CareerId, Level } from '@/shared/types/academic';
-import { formatSessions } from '@/shared/utils/schedule';
+import { formatRooms, formatSessions } from '@/shared/utils/schedule';
 import { cn } from '@/shared/utils/utils';
 import { Badge } from '@/shared/views/components/ui/badge';
 import { Button } from '@/shared/views/components/ui/button';
@@ -318,10 +318,6 @@ export const PlanningSidebar = () => {
 
             <div className="max-h-[260px] space-y-1.5 overflow-y-auto pr-1">
               {selectedItems.map(({ subject, group }) => {
-                const rooms = [
-                  ...new Set(group.sessions.map((session) => session.room)),
-                ].join(', ');
-
                 return (
                   <div
                     key={subject.id}
@@ -365,7 +361,7 @@ export const PlanningSidebar = () => {
                             {formatSessions(group.sessions)}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">
-                            Aula {rooms}
+                            Aula {formatRooms(group.sessions)}
                           </p>
                         </div>
                         <Button
