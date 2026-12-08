@@ -4,7 +4,6 @@ import { useEstado } from "../../../shared/context/EstadoContext";
 import { filtrosBusquedaIniciales } from "../../../shared/context/estadoInicial";
 import { EstadoVacio, Resaltado } from "../../../shared/ui/components/EstadoVacio";
 import { Icono } from "../../../shared/ui/components/Icono";
-import { Migas } from "../../../shared/ui/components/Migas";
 import { materiasDe } from "../../../shared/utils/horario";
 import { GESTION, nombreCarrera } from "../../../shared/data/datos";
 import {
@@ -59,7 +58,6 @@ export function ResultadosBusqueda() {
 
   return (
     <>
-      <Migas partes={B.q ? [{ texto: "Buscar", href: "#buscar" }, { texto: `Resultados para “${B.q}”` }] : [{ texto: "Buscar" }]} />
       <div className="page-head">
         <div>
           <h1>{B.q ? `Resultados para “${B.q}”` : "Buscar"}</h1>

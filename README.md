@@ -2,7 +2,7 @@
 
 Rediseño del módulo **Académico Pre-Grado** del SAGAA (FCyT - UMSS). Permite elegir la carrera y el nivel, ver las materias y sus grupos, armar un horario sin cruces y exportarlo. También tiene Oferta académica, Horarios por carrera, Docentes y un buscador.
 
-Usa los horarios reales de la gestión 2/2026 de cinco carreras: Ingeniería de Sistemas, Ingeniería Eléctrica, Ingeniería Electromecánica, Ingeniería Química e Ingeniería de Alimentos.
+Usa los horarios reales de la gestión 2/2026 de once carreras: Ingeniería de Sistemas, Eléctrica, Electromecánica, Química, de Alimentos, Civil, Electrónica, Industrial, Mecánica, Ingeniería en Biotecnología y Licenciatura en Biología.
 
 Materia: Interacción Humano-Computador · Docente: Mgr. Corina Flores Villarroel · Gestión II-2026 · Grupo Bug Buster
 

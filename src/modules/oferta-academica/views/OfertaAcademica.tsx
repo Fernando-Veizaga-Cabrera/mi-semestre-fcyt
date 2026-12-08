@@ -3,7 +3,6 @@ import { CARRERAS, GESTION, buscarCarrera } from "../../../shared/data/datos";
 import { useEstado } from "../../../shared/context/EstadoContext";
 import { EstadoVacio } from "../../../shared/ui/components/EstadoVacio";
 import { Icono } from "../../../shared/ui/components/Icono";
-import { Migas } from "../../../shared/ui/components/Migas";
 import { materiasDe } from "../../../shared/utils/horario";
 import { contiene } from "../../../shared/utils/texto";
 import { AcordeonMateria } from "../components/AcordeonMateria";
@@ -26,7 +25,6 @@ export function OfertaAcademica() {
 
   return (
     <>
-      <Migas partes={[{ texto: "Oferta académica" }]} />
       <div className="page-head">
         <div>
           <h1>Oferta académica</h1>

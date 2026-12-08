@@ -17,7 +17,7 @@ export function PanelPlanificar() {
   const nivelCompleto = delNivel.length > 0 && delNivel.every((m) => estado.seleccion[m.id]);
   const paso = !estado.listo ? 1 : nivelCompleto || estado.exportacion.abierta ? 3 : 2;
   const puedeVer = Boolean(estado.carrera && estado.nivel);
-  // cada carrera tiene sus niveles (Química y Alimentos llegan hasta el I, las demás hasta el J)
+  // cada carrera tiene sus niveles (no todas llegan hasta el J)
   const niveles = buscarCarrera(estado.carrera)?.niveles ?? ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
 
   const elegirNivel = async (nivel: string) => {

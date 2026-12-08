@@ -3,7 +3,6 @@ import { ACTUALIZADO, CARRERAS, GESTION, buscarCarrera, nombreCarrera, nombreDoc
 import { useEstado } from "../../../shared/context/EstadoContext";
 import { EstadoVacio } from "../../../shared/ui/components/EstadoVacio";
 import { Icono } from "../../../shared/ui/components/Icono";
-import { Migas } from "../../../shared/ui/components/Migas";
 import { Pestanas } from "../../../shared/ui/components/Pestanas";
 import { TablaSemana } from "../../../shared/ui/components/TablaSemana";
 import { materiasDe, obtenerTurno } from "../../../shared/utils/horario";
@@ -120,7 +119,6 @@ export function Horarios() {
   const desactivado = !carrera;
   return (
     <>
-      <Migas partes={[{ texto: "Horarios", href: "#horarios" }, { texto: h.tab === "semana" ? "Semana" : "Lista" }]} />
       <div className="page-head">
         <div>
           <h1>Horarios por carrera</h1>

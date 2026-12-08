@@ -1,5 +1,6 @@
-// Horarios de clases de la gestión 2/2026 (FCyT - UMSS) de cinco carreras:
-// Ingeniería de Sistemas, Eléctrica, Electromecánica, Química y de Alimentos.
+// Horarios de clases de la gestión 2/2026 (FCyT - UMSS) de once carreras:
+// Ingeniería de Sistemas, Eléctrica, Electromecánica, Química, de Alimentos, Civil, Electrónica,
+// Industrial, Mecánica, en Biotecnología y Licenciatura en Biología.
 // Los datos salen de los horarios publicados por el CPD de la facultad y están en horarios-2-2026.json.
 // En cada materia: teoría (T), auxiliatura o práctica (A) y, en Física, los grupos de laboratorio
 // van como una materia aparte "(laboratorio)" porque se eligen por separado.

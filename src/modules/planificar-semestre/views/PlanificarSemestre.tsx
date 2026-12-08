@@ -1,7 +1,6 @@
 // Pantalla principal: Planificar semestre
 import { useEstado } from "../../../shared/context/EstadoContext";
 import { EstadoVacio } from "../../../shared/ui/components/EstadoVacio";
-import { Migas } from "../../../shared/ui/components/Migas";
 import { buscarMateria } from "../../../shared/utils/horario";
 import { nombreCarrera } from "../../../shared/data/datos";
 import { GruposMateria } from "../components/GruposMateria";
@@ -30,29 +29,11 @@ function PlanVacio() {
 }
 
 export function PlanificarSemestre() {
-  const { estado, actualizar } = useEstado();
+  const { estado } = useEstado();
   const abierta = estado.materiaAbierta;
 
   return (
     <>
-      <Migas
-        partes={
-          abierta
-            ? [
-                {
-                  texto: "Planificar semestre",
-                  href: "#planificar",
-                  alHacerClic: () =>
-                    actualizar((s) => {
-                      s.materiaAbierta = null;
-                      s.aviso = null;
-                    }),
-                },
-                { texto: buscarMateria(abierta).nombre },
-              ]
-            : [{ texto: "Planificar semestre" }]
-        }
-      />
       <div className="grid-plan">
         <PanelPlanificar />
         <section className="stack" style={{ minWidth: 0 }}>

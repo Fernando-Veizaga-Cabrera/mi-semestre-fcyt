@@ -1,10 +1,9 @@
 // Docentes: lista con buscador a la izquierda y ficha del docente a la derecha
 import { useMemo } from "react";
-import { DOCENTES, MATERIAS, nombreDocente } from "../../../shared/data/datos";
+import { DOCENTES, MATERIAS } from "../../../shared/data/datos";
 import { useEstado } from "../../../shared/context/EstadoContext";
 import { EstadoVacio, Resaltado } from "../../../shared/ui/components/EstadoVacio";
 import { Icono } from "../../../shared/ui/components/Icono";
-import { Migas } from "../../../shared/ui/components/Migas";
 import { contiene, partirCoincidencia } from "../../../shared/utils/texto";
 import { FichaDocente } from "../components/FichaDocente";
 
@@ -28,16 +27,6 @@ export function Docentes() {
 
   return (
     <>
-      <Migas
-        partes={
-          seleccion
-            ? [
-                { texto: "Docentes", href: "#docentes", alHacerClic: () => actualizar((s) => void (s.docentes.seleccion = null)) },
-                { texto: nombreDocente(seleccion) },
-              ]
-            : [{ texto: "Docentes" }]
-        }
-      />
       <div className="grid-plan">
         <aside className="card pad stack sticky" aria-label="Lista de docentes">
           <h2 style={{ fontSize: 20 }}>Docentes</h2>
